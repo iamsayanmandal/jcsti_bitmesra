@@ -1,11 +1,14 @@
 """
 Hugging Face Spaces Entry Point (Gradio SDK + ZeroGPU compatible).
-Uses demo.launch() so HF Spaces manages the port/proxy cleanly, and mounts
-all FastAPI REST endpoints (/telemetry, /zones, /device/{id}/latest, /health)
-onto Gradio's internal FastAPI app.
+Provides:
+  - Tab 1: Live GPS Tester (Browser Geolocation + Quick Ranchi Presets + ML Status Card)
+  - Tab 2: Saved Coordinates & Zones Table (Filterable list of all active zones)
+  - Tab 3: Parent Custom Zone Creator (Cloud NLP + BallTree update)
+  - FastAPI REST Endpoints (/telemetry, /zones, /device/{id}/latest, /health, /docs)
 """
 
 import gradio as gr
+import pandas as pd
 
 try:
     import spaces
@@ -20,30 +23,84 @@ from backend.main import (
     api_router,
     create_zone,
     receive_telemetry,
+    zone_index,
 )
+
+ZONE_LABELS = {0: "GREEN", 1: "YELLOW", 2: "RED"}
+
+
+def format_status_html(res: dict) -> str:
+    status = res["status"]
+    if status == "UNSAFE":
+        bg, border, badge = "#FEE2E2", "#DC2626", "#B91C1C"
+    elif status == "CAUTION":
+        bg, border, badge = "#FEF3C7", "#D97706", "#B45309"
+    else:
+        bg, border, badge = "#DCFCE7", "#16A34A", "#15803D"
+
+    return f"""
+    <div style="background:{bg}; border:2px solid {border}; border-radius:12px; padding:16px; font-family:sans-serif;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="background:{badge}; color:#fff; padding:4px 12px; border-radius:999px; font-weight:bold; font-size:14px;">
+          {status}
+        </span>
+        <span style="color:#334155; font-size:13px;"><b>Risk Score:</b> {res['risk_score']} | <b>Buzzer:</b> {'ON (1)' if res['buzzer'] else 'OFF (0)'}</span>
+      </div>
+      <div style="color:#0F172A; font-size:16px; font-weight:bold;">Area: {res['area']}</div>
+      <div style="color:#334155; font-size:14px; margin-top:4px;"><b>Zone Classification:</b> {res['zone']}</div>
+    </div>
+    """
 
 
 @gpu_decorator
 def ui_test_telemetry(device_id: str, lat: float, lng: float, gsr: float, fall: bool):
     res = receive_telemetry(
         TelemetryIn(
-            device_id=device_id.strip() or "VG_001",
+            device_id=(device_id or "VG_001").strip(),
             lat=float(lat),
             lng=float(lng),
             gsr=float(gsr),
             fall_flag=1 if fall else 0,
         )
     )
-    return (
+    summary = (
         f"Status: {res['status']} | Zone: {res['zone']} | "
         f"Area: {res['area']} | Risk Score: {res['risk_score']} | Buzzer: {res['buzzer']}"
     )
+    return format_status_html(res), summary
+
+
+def get_saved_zones_df(zone_filter: str = "ALL", search_text: str = ""):
+    zones = zone_index.list_zones()
+    rows = []
+    q = (search_text or "").strip().lower()
+    for z in zones:
+        z_name = ZONE_LABELS.get(int(z["label"]), "UNKNOWN")
+        if zone_filter != "ALL" and z_name != zone_filter:
+            continue
+        if q and q not in z["name"].lower() and q not in z["description"].lower():
+            continue
+        rows.append({
+            "Name": z["name"],
+            "Zone": z_name,
+            "Latitude": round(float(z["lat"]), 6),
+            "Longitude": round(float(z["lng"]), 6),
+            "Radius (m)": int(z["radius_m"]),
+            "Source": z.get("source", "ranchi_osm"),
+            "Device": z.get("device_id") or "Global",
+            "Description": z["description"],
+        })
+    df = pd.DataFrame(rows)
+    count_msg = f"Showing **{len(rows)}** of **{len(zones)}** saved coordinates/zones."
+    return count_msg, df
 
 
 def ui_add_zone(device_id: str, name: str, lat: float, lng: float, radius_m: float, desc: str):
+    if not name or not desc:
+        return "Please enter both Area Name and Description.", *get_saved_zones_df()
     res = create_zone(
         ZoneCreateIn(
-            device_id=device_id.strip() or None,
+            device_id=(device_id or "").strip() or None,
             name=name.strip(),
             lat=float(lat),
             lng=float(lng),
@@ -52,47 +109,105 @@ def ui_add_zone(device_id: str, name: str, lat: float, lng: float, radius_m: flo
         )
     )
     z = res["zone"]
-    return f"Saved '{z['name']}' -> NLP Zone: {z['zone']} (confidence: {z['nlp_confidence']})"
+    msg = f"Saved '{z['name']}' -> NLP Classified as {z['zone']} (confidence: {z['nlp_confidence']})"
+    count_msg, df = get_saved_zones_df()
+    return msg, count_msg, df
+
+
+GEOLOCATION_JS = """
+() => new Promise((resolve) => {
+    if (!navigator.geolocation) {
+        resolve([23.428758, 85.423614, "Geolocation not supported by browser"]);
+        return;
+    }
+    navigator.geolocation.getCurrentPosition(
+        (pos) => resolve([
+            Number(pos.coords.latitude.toFixed(6)),
+            Number(pos.coords.longitude.toFixed(6)),
+            "GPS Locked (accuracy +/-" + Math.round(pos.coords.accuracy) + "m)"
+        ]),
+        (err) => resolve([23.428758, 85.423614, "GPS Permission/Error: " + err.message]),
+        { enableHighAccuracy: true, timeout: 10000 }
+    );
+})
+"""
 
 
 with gr.Blocks(title="VitalGuard-AI Cloud ML") as demo:
-    gr.Markdown("# VitalGuard-AI Cloud ML & Geofencing Server")
+    gr.Markdown("# VitalGuard-AI: Cloud ML & Geofencing Control Panel")
     gr.Markdown(
-        "REST API endpoints active: **`/telemetry`**, **`/zones`**, **`/device/{id}/latest`**, **`/health`**, **`/docs`**"
+        "Test live browser GPS coordinates against the **ML Risk Engine**, inspect all **Saved Ranchi & Custom Coordinates**, or add **Parent Custom Zones**."
     )
 
-    with gr.Tab("Test Hardware Telemetry (POST /telemetry)"):
+    with gr.Tab("1. Live GPS & ML Tester"):
+        with gr.Row():
+            gps_btn = gr.Button("Use My Current GPS Location", variant="primary")
+            preset_mesra = gr.Button("BIT Mesra (Green)")
+            preset_park = gr.Button("BIT Park (Yellow)")
+            preset_ring = gr.Button("Ring Road (Red)")
+            preset_kanke = gr.Button("Kanke Dam (Red)")
+
+        gps_status = gr.Textbox(label="GPS Status", value="Click 'Use My Current GPS Location' or pick a Ranchi preset", interactive=False)
+
         with gr.Row():
             dev_in = gr.Textbox(label="Device ID", value="VG_001")
-            lat_in = gr.Number(label="Latitude", value=23.444470)
-            lng_in = gr.Number(label="Longitude", value=85.416538)
-            gsr_in = gr.Number(label="GSR", value=1900)
-            fall_in = gr.Checkbox(label="Fall Detected", value=False)
-        btn_tel = gr.Button("Send Coordinate to ML Engine", variant="primary")
-        out_tel = gr.Textbox(label="Cloud ML Response")
+            lat_in = gr.Number(label="Latitude", value=23.428758, precision=6)
+            lng_in = gr.Number(label="Longitude", value=85.423614, precision=6)
+            gsr_in = gr.Number(label="GSR (Stress)", value=1850)
+            fall_in = gr.Checkbox(label="Simulate Fall", value=False)
+
+        btn_tel = gr.Button("Run Cloud ML Risk Check", variant="primary")
+        out_html = gr.HTML(label="ML Result Card")
+        out_tel = gr.Textbox(label="Raw API Response")
+
+        gps_btn.click(fn=None, inputs=None, outputs=[lat_in, lng_in, gps_status], js=GEOLOCATION_JS)
+        preset_mesra.click(lambda: (23.428758, 85.423614, "Preset: BIT Mesra (Green)"), outputs=[lat_in, lng_in, gps_status])
+        preset_park.click(lambda: (23.415002, 85.442667, "Preset: BIT Park (Yellow)"), outputs=[lat_in, lng_in, gps_status])
+        preset_ring.click(lambda: (23.444470, 85.416538, "Preset: Ranchi Ring Road (Red)"), outputs=[lat_in, lng_in, gps_status])
+        preset_kanke.click(lambda: (23.405078, 85.305015, "Preset: Kanke Dam (Red)"), outputs=[lat_in, lng_in, gps_status])
+
         btn_tel.click(
             ui_test_telemetry,
             inputs=[dev_in, lat_in, lng_in, gsr_in, fall_in],
-            outputs=out_tel,
+            outputs=[out_html, out_tel],
         )
 
-    with gr.Tab("Parent Custom Zone (POST /zones)"):
+    with gr.Tab("2. Saved Coordinates & Zones"):
+        with gr.Row():
+            filter_dd = gr.Dropdown(choices=["ALL", "GREEN", "YELLOW", "RED"], value="ALL", label="Filter by Zone")
+            search_in = gr.Textbox(label="Search Area / Keyword", placeholder="e.g. Mesra, Ring Road, Dam...")
+            refresh_btn = gr.Button("Refresh List")
+
+        init_count, init_df = get_saved_zones_df()
+        zones_count_md = gr.Markdown(init_count)
+        zones_table = gr.Dataframe(value=init_df, interactive=False, wrap=True)
+
+        refresh_btn.click(get_saved_zones_df, inputs=[filter_dd, search_in], outputs=[zones_count_md, zones_table])
+        filter_dd.change(get_saved_zones_df, inputs=[filter_dd, search_in], outputs=[zones_count_md, zones_table])
+        search_in.submit(get_saved_zones_df, inputs=[filter_dd, search_in], outputs=[zones_count_md, zones_table])
+
+    with gr.Tab("3. Add Parent Custom Zone (NLP)"):
+        with gr.Row():
+            z_gps_btn = gr.Button("Fill with My Current GPS Location")
+            z_gps_status = gr.Textbox(label="GPS Helper", value="Optional: capture current GPS", interactive=False)
         with gr.Row():
             z_dev = gr.Textbox(label="Device ID (blank = global)", value="VG_001")
             z_name = gr.Textbox(label="Area Name", value="School Gate")
-            z_lat = gr.Number(label="Latitude", value=23.4175)
-            z_lng = gr.Number(label="Longitude", value=85.4394)
+            z_lat = gr.Number(label="Latitude", value=23.4175, precision=6)
+            z_lng = gr.Number(label="Longitude", value=85.4394, precision=6)
             z_rad = gr.Number(label="Radius (m)", value=250)
         z_desc = gr.Textbox(
-            label="Area Description (NLP classifies this)",
+            label="Area Description (NLP classifies Green / Yellow / Red)",
             value="crowded school gate with security guard and cctv",
         )
         btn_zone = gr.Button("Classify with NLP & Save Zone", variant="primary")
         out_zone = gr.Textbox(label="Saved Zone Result")
+
+        z_gps_btn.click(fn=None, inputs=None, outputs=[z_lat, z_lng, z_gps_status], js=GEOLOCATION_JS)
         btn_zone.click(
             ui_add_zone,
             inputs=[z_dev, z_name, z_lat, z_lng, z_rad, z_desc],
-            outputs=out_zone,
+            outputs=[out_zone, zones_count_md, zones_table],
         )
 
 if __name__ == "__main__":
