@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+gradio
+pydantic
+numpy
+pandas
+scikit-learn==1.6.1
+joblib
+firebase-admin

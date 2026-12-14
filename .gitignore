@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.log
+Project files/CloudBackend/data/local_store.json
+Project files/CloudBackend/serviceAccountKey.json
+Project files.zip
