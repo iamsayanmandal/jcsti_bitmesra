@@ -7,7 +7,8 @@
 
     <application
         android:allowBackup="true"
-        android:label="VitalGuard Tester"
+        android:icon="@drawable/jcsti_logo"
+        android:label="JCSTI"
         android:theme="@style/Theme.Material3.DayNight.NoActionBar"
         android:usesCleartextTraffic="true">
         <activity

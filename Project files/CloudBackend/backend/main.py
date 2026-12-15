@@ -38,7 +38,7 @@ RISK_NAMES = {0: "SAFE", 1: "CAUTION", 2: "UNSAFE"}
 ALERT_COOLDOWN_SEC = 60
 
 app = FastAPI(
-    title="VitalGuard-AI Cloud ML API",
+    title="JCSTI Cloud ML API",
     description="Scalable Multi-Device Geofencing + NLP + 12-Feature Risk ML + Schedule + FCM",
     version="2.0.0",
 )
@@ -141,7 +141,7 @@ def check_device_schedule(device_id: str, lat: float, lng: float, hour: int) -> 
 def health():
     return {
         "status": "ok",
-        "service": "VitalGuard-AI Cloud ML v2",
+        "service": "JCSTI Cloud ML v2",
         "zones_loaded": len(zone_index.list_zones()),
         "active_devices": len(device_state),
         "schedules_configured": sum(len(v) for v in device_schedules.values()),

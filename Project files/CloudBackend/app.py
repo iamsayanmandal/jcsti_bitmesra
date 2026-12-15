@@ -164,8 +164,8 @@ GEOLOCATION_JS = """
 """
 
 
-with gr.Blocks(title="VitalGuard-AI Cloud ML") as demo:
-    gr.Markdown("# VitalGuard-AI: Cloud ML & Geofencing Control Panel (v2)")
+with gr.Blocks(title="JCSTI Cloud ML") as demo:
+    gr.Markdown("# JCSTI: Cloud ML & Geofencing Control Panel")
     gr.Markdown(
         "12-Feature Context + Schedule Risk ML | 70+ Ranchi Coordinates | Multi-Device Ready (`10+` devices)"
     )

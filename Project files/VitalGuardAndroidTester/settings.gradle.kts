@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "VitalGuardAndroidTester"
+rootProject.name = "JCSTI"
 include(":app")

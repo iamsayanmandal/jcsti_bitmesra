@@ -1,5 +1,5 @@
 ---
-title: VitalGuard-AI Cloud ML API
+title: JCSTI Cloud ML API
 emoji: 🛡️
 colorFrom: blue
 colorTo: green
