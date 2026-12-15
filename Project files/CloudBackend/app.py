@@ -24,6 +24,7 @@ from backend.main import (
     ZoneCreateIn,
     api_router,
     create_zone,
+    get_api_logs,
     get_schedule,
     receive_telemetry,
     set_schedule,
@@ -145,6 +146,32 @@ def ui_add_schedule(device_id: str, place: str, lat: float, lng: float, radius_m
     return f"Saved schedule for {dev}! Total rules: {len(rules)}", pd.DataFrame(rules)
 
 
+def get_live_monitor():
+    data = get_api_logs()
+    total = data["total_requests"]
+    devices = data["connected_devices"]
+    logs = data["logs"]
+
+    if total > 0:
+        conn_html = f"""
+        <div style="background:#DCFCE7; border:2px solid #16A34A; border-radius:10px; padding:12px; font-family:sans-serif;">
+          <b style="color:#15803D; font-size:15px;">CONNECTION ACTIVE</b>
+          <span style="color:#1E293B; margin-left:12px;">Connected Devices: <b>{len(devices)}</b> | Recent Requests Logged: <b>{total}</b></span>
+        </div>
+        """
+    else:
+        conn_html = """
+        <div style="background:#FEF3C7; border:2px solid #D97706; border-radius:10px; padding:12px; font-family:sans-serif;">
+          <b style="color:#B45309; font-size:15px;">WAITING FOR INCOMING REQUESTS</b>
+          <span style="color:#1E293B; margin-left:12px;">Send GPS from the Android App, ESP32-S3, or Tab 1 to see live traffic here.</span>
+        </div>
+        """
+
+    dev_df = pd.DataFrame(devices) if devices else pd.DataFrame(columns=["Device ID", "Status", "Area", "Last Seen"])
+    log_df = pd.DataFrame(logs) if logs else pd.DataFrame(columns=["Time (IST)", "Endpoint", "Device", "Incoming Request", "Outgoing Response", "Latency (ms)"])
+    return conn_html, dev_df, log_df
+
+
 GEOLOCATION_JS = """
 () => new Promise((resolve) => {
     if (!navigator.geolocation) {
@@ -264,6 +291,22 @@ with gr.Blocks(title="JCSTI Cloud ML") as demo:
             inputs=[s_dev, s_place, s_lat, s_lng, s_rad, s_start, s_end],
             outputs=[out_sched_msg, out_sched_df],
         )
+
+    with gr.Tab("5. Live Connection & Request Logs"):
+        init_conn, init_devs, init_logs = get_live_monitor()
+        conn_banner = gr.HTML(init_conn)
+        refresh_logs_btn = gr.Button("Refresh Live Logs Now", variant="primary")
+        gr.Markdown("### Connected Devices")
+        conn_devices_df = gr.Dataframe(value=init_devs, interactive=False, wrap=True)
+        gr.Markdown("### Incoming Requests & Outgoing Responses (Last 60)")
+        req_logs_df = gr.Dataframe(value=init_logs, interactive=False, wrap=True)
+
+        refresh_logs_btn.click(get_live_monitor, outputs=[conn_banner, conn_devices_df, req_logs_df])
+        try:
+            timer = gr.Timer(3)
+            timer.tick(get_live_monitor, outputs=[conn_banner, conn_devices_df, req_logs_df])
+        except Exception:
+            pass
 
 if __name__ == "__main__":
     demo.launch(prevent_thread_lock=True)

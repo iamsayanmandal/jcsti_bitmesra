@@ -3,6 +3,7 @@ VitalGuard-AI Cloud Backend (FastAPI + 12-Feature Risk ML + NLP + BallTree + Sch
 Designed for 10+ concurrent ESP32-S3 / Android devices and Hugging Face Spaces deployment.
 """
 
+import collections
 import math
 import os
 import time
@@ -59,6 +60,20 @@ zone_index = ZoneIndex()
 # Per-device isolated runtime state & per-device schedules
 device_state: Dict[str, Dict] = {}
 device_schedules: Dict[str, List[Dict]] = {}
+request_logs: collections.deque = collections.deque(maxlen=60)
+
+
+def record_api_log(endpoint: str, device_id: str, req_summary: str, res_summary: str, start_ts: float) -> None:
+    ist_str = (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).strftime("%H:%M:%S")
+    latency_ms = round((time.time() - start_ts) * 1000.0, 1)
+    request_logs.appendleft({
+        "Time (IST)": ist_str,
+        "Endpoint": endpoint,
+        "Device": device_id or "Global",
+        "Incoming Request": req_summary,
+        "Outgoing Response": res_summary,
+        "Latency (ms)": latency_ms,
+    })
 
 
 def load_all_zones() -> None:
@@ -157,9 +172,17 @@ def register_token(payload: TokenRegisterIn):
 
 @api_router.post("/schedule")
 def set_schedule(payload: ScheduleCreateIn):
+    t0 = time.time()
     rules = device_schedules.setdefault(payload.device_id, [])
     entry = payload.model_dump()
     rules.append(entry)
+    record_api_log(
+        "POST /schedule",
+        payload.device_id,
+        f"{payload.place_name} ({payload.start_hour}:00-{payload.end_hour}:00)",
+        f"Saved ({len(rules)} rules)",
+        t0,
+    )
     return {"status": "saved", "device_id": payload.device_id, "schedule": entry}
 
 
@@ -170,6 +193,7 @@ def get_schedule(device_id: str):
 
 @api_router.post("/zones")
 def create_zone(payload: ZoneCreateIn):
+    t0 = time.time()
     probs = nlp_model.predict_proba([payload.description])[0]
     nlp_label = int(np.argmax(probs))
     nlp_conf = float(probs[nlp_label])
@@ -202,6 +226,13 @@ def create_zone(payload: ZoneCreateIn):
 
     firebase.save_custom_zone(zone_obj)
     zone_index.add_zone(zone_obj)
+    record_api_log(
+        "POST /zones",
+        payload.device_id or "Global",
+        f"{payload.name} ({payload.lat:.4f}, {payload.lng:.4f})",
+        f"NLP={zone_obj['zone']} ({zone_obj['nlp_confidence']})",
+        t0,
+    )
     return {"status": "saved", "zone": zone_obj}
 
 
@@ -213,6 +244,7 @@ def list_zones(device_id: Optional[str] = None):
 
 @api_router.post("/telemetry")
 def receive_telemetry(payload: TelemetryIn):
+    t0 = time.time()
     now = time.time()
     state = device_state.setdefault(payload.device_id, {
         "last_status": "SAFE",
@@ -332,7 +364,7 @@ def receive_telemetry(payload: TelemetryIn):
     state["latest"] = record
     firebase.log_telemetry(payload.device_id, record)
 
-    return {
+    res_out = {
         "status": final_status,
         "zone": zone_label,
         "area": area_name,
@@ -342,6 +374,28 @@ def receive_telemetry(payload: TelemetryIn):
         "risk_score": round(risk_score, 3),
         "buzzer": 1 if final_status == "UNSAFE" else 0,
     }
+    record_api_log(
+        "POST /telemetry",
+        payload.device_id,
+        f"({payload.lat:.5f}, {payload.lng:.5f}) gsr={payload.gsr} fall={payload.fall_flag}",
+        f"{final_status} | {zone_label} | {area_name} | risk={round(risk_score, 3)}",
+        t0,
+    )
+    return res_out
+
+
+@api_router.get("/logs")
+def get_api_logs():
+    connected = [
+        {
+            "Device ID": dev_id,
+            "Status": st["latest"]["status"] if st.get("latest") else "UNKNOWN",
+            "Area": st["latest"]["area"] if st.get("latest") else "-",
+            "Last Seen": st["latest"]["timestamp"] if st.get("latest") else "-",
+        }
+        for dev_id, st in device_state.items()
+    ]
+    return {"total_requests": len(request_logs), "connected_devices": connected, "logs": list(request_logs)}
 
 
 @api_router.get("/device/{device_id}/latest")
