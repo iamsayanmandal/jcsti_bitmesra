@@ -310,5 +310,9 @@ with gr.Blocks(title="JCSTI Cloud ML") as demo:
 
 if __name__ == "__main__":
     demo.launch(prevent_thread_lock=True)
+    # Place FastAPI API routes BEFORE Gradio's catch-all SPA route
+    gradio_routes = list(demo.app.router.routes)
+    demo.app.router.routes.clear()
     demo.app.include_router(api_router)
+    demo.app.router.routes.extend(gradio_routes)
     demo.block_thread()

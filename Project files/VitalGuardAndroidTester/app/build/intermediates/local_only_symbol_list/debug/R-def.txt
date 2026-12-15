@@ -1,0 +1,12 @@
+R_DEF: Internal format may change without notice
+local
+drawable jcsti_logo
+id btnSendOnce
+id cardResult
+id etDeviceId
+id etServerUrl
+id swAutoSend
+id tvGpsCoords
+id tvResultDetails
+id tvStatusBadge
+layout activity_main
