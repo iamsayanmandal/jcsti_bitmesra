@@ -38,6 +38,13 @@ class ZoneIndex:
                     "lng": float(row["lng"]),
                     "radius_m": float(row["radius_m"]),
                     "label": int(row["zone_id"]),  # 0=Green, 1=Yellow, 2=Red
+                    "area_category": row.get("area_category", "residential"),
+                    "crowd_day": float(row.get("crowd_day", 0.55)),
+                    "crowd_night": float(row.get("crowd_night", 0.25)),
+                    "traffic_level": int(float(row.get("traffic_level", 1))),
+                    "lighting_score": float(row.get("lighting_score", 0.65)),
+                    "cctv_available": int(float(row.get("cctv_available", 0))),
+                    "elevation_m": float(row.get("elevation_m", 650.0)),
                     "description": row["description"],
                     "source": "ranchi_osm",
                 })

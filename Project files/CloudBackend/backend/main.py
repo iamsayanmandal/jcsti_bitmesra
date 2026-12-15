@@ -1,12 +1,12 @@
 """
-VitalGuard-AI Cloud Backend (FastAPI + Multi-Model ML + BallTree + Firebase FCM)
-Designed for 10+ concurrent ESP32-S3 devices and Hugging Face Spaces deployment.
+VitalGuard-AI Cloud Backend (FastAPI + 12-Feature Risk ML + NLP + BallTree + Schedule + FCM)
+Designed for 10+ concurrent ESP32-S3 / Android devices and Hugging Face Spaces deployment.
 """
 
 import math
 import os
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional
 
 import joblib
@@ -25,9 +25,8 @@ os.makedirs(DATA_DIR, exist_ok=True)
 
 RANCHI_CSV = os.environ.get(
     "RANCHI_AREAS_CSV",
-    os.path.abspath(os.path.join(BASE_DIR, "..", "RanchiZoneDataset", "ranchi_areas.csv")),
+    os.path.abspath(os.path.join(BASE_DIR, "..", "RanchiZoneDataset", "ranchi_areas_enriched.csv")),
 )
-# Fallback to local data/ranchi_areas.csv inside Docker container
 if not os.path.isfile(RANCHI_CSV):
     RANCHI_CSV = os.path.join(DATA_DIR, "ranchi_areas.csv")
 
@@ -40,8 +39,8 @@ ALERT_COOLDOWN_SEC = 60
 
 app = FastAPI(
     title="VitalGuard-AI Cloud ML API",
-    description="Scalable Multi-Device Geofencing + NLP + Risk ML + FCM Backend",
-    version="1.0.0",
+    description="Scalable Multi-Device Geofencing + NLP + 12-Feature Risk ML + Schedule + FCM",
+    version="2.0.0",
 )
 api_router = APIRouter()
 
@@ -52,14 +51,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Global singletons loaded once at startup
 nlp_model = joblib.load(NLP_MODEL_PATH)
 risk_model = joblib.load(RISK_MODEL_PATH)
 firebase = FirebaseService(local_store_path=os.path.join(DATA_DIR, "local_store.json"))
 zone_index = ZoneIndex()
 
-# Per-device isolated state for 10+ concurrent hardware units
+# Per-device isolated runtime state & per-device schedules
 device_state: Dict[str, Dict] = {}
+device_schedules: Dict[str, List[Dict]] = {}
 
 
 def load_all_zones() -> None:
@@ -81,6 +80,7 @@ class TelemetryIn(BaseModel):
     gsr: float = Field(default=0.0, example=1850.0)
     fall_flag: int = Field(default=0, ge=0, le=1)
     activity: Optional[str] = Field(default=None, example="Walking")
+    simulate_hour: Optional[int] = Field(default=None, ge=0, le=23, description="Optional IST hour override for testing")
 
 
 class ZoneCreateIn(BaseModel):
@@ -90,7 +90,18 @@ class ZoneCreateIn(BaseModel):
     lng: float = Field(..., ge=-180.0, le=180.0, example=85.439409)
     radius_m: float = Field(default=250.0, ge=20.0, le=5000.0)
     description: str = Field(..., example="crowded school gate with security guard and cctv")
+    area_category: str = Field(default="residential", example="campus")
     force_zone: Optional[str] = Field(default=None, description="Optional override: GREEN, YELLOW, RED")
+
+
+class ScheduleCreateIn(BaseModel):
+    device_id: str = Field(..., example="VG_001")
+    place_name: str = Field(..., example="BIT Mesra Campus")
+    lat: float = Field(..., ge=-90.0, le=90.0, example=23.428758)
+    lng: float = Field(..., ge=-180.0, le=180.0, example=85.423614)
+    radius_m: float = Field(default=350.0, ge=50.0, le=5000.0)
+    start_hour: int = Field(..., ge=0, le=23, example=9)
+    end_hour: int = Field(..., ge=0, le=23, example=17)
 
 
 class TokenRegisterIn(BaseModel):
@@ -108,14 +119,32 @@ def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 
+def check_device_schedule(device_id: str, lat: float, lng: float, hour: int) -> Dict:
+    rules = device_schedules.get(device_id, [])
+    for rule in rules:
+        s_h, e_h = rule["start_hour"], rule["end_hour"]
+        in_window = (s_h <= hour < e_h) if s_h <= e_h else (hour >= s_h or hour < e_h)
+        if in_window:
+            dist = haversine_m(lat, lng, rule["lat"], rule["lng"])
+            mismatch = 1 if dist > rule["radius_m"] else 0
+            return {
+                "active": True,
+                "expected_place": rule["place_name"],
+                "mismatch": mismatch,
+                "dist_m": round(dist, 1),
+            }
+    return {"active": False, "expected_place": None, "mismatch": 0, "dist_m": 0.0}
+
+
 # ---------------------- API Endpoints ----------------------
 @api_router.get("/health")
 def health():
     return {
         "status": "ok",
-        "service": "VitalGuard-AI Cloud ML",
+        "service": "VitalGuard-AI Cloud ML v2",
         "zones_loaded": len(zone_index.list_zones()),
         "active_devices": len(device_state),
+        "schedules_configured": sum(len(v) for v in device_schedules.values()),
         "firebase_connected": firebase.enabled,
     }
 
@@ -124,6 +153,19 @@ def health():
 def register_token(payload: TokenRegisterIn):
     firebase.register_fcm_token(payload.device_id, payload.fcm_token, payload.owner_name)
     return {"status": "registered", "device_id": payload.device_id}
+
+
+@api_router.post("/schedule")
+def set_schedule(payload: ScheduleCreateIn):
+    rules = device_schedules.setdefault(payload.device_id, [])
+    entry = payload.model_dump()
+    rules.append(entry)
+    return {"status": "saved", "device_id": payload.device_id, "schedule": entry}
+
+
+@api_router.get("/schedule/{device_id}")
+def get_schedule(device_id: str):
+    return {"device_id": device_id, "schedules": device_schedules.get(device_id, [])}
 
 
 @api_router.post("/zones")
@@ -147,6 +189,12 @@ def create_zone(payload: ZoneCreateIn):
         "radius_m": payload.radius_m,
         "label": final_label,
         "zone": ZONE_NAMES[final_label],
+        "area_category": payload.area_category,
+        "crowd_day": 0.8 if final_label == 0 else (0.5 if final_label == 1 else 0.2),
+        "crowd_night": 0.5 if final_label == 0 else (0.2 if final_label == 1 else 0.05),
+        "traffic_level": 1,
+        "lighting_score": 0.85 if final_label == 0 else (0.5 if final_label == 1 else 0.2),
+        "cctv_available": 1 if final_label == 0 else 0,
         "nlp_confidence": round(nlp_conf, 3),
         "description": payload.description,
         "source": "parent_app",
@@ -154,7 +202,6 @@ def create_zone(payload: ZoneCreateIn):
 
     firebase.save_custom_zone(zone_obj)
     zone_index.add_zone(zone_obj)
-
     return {"status": "saved", "zone": zone_obj}
 
 
@@ -168,66 +215,63 @@ def list_zones(device_id: Optional[str] = None):
 def receive_telemetry(payload: TelemetryIn):
     now = time.time()
     state = device_state.setdefault(payload.device_id, {
-        "last_lat": payload.lat,
-        "last_lng": payload.lng,
-        "last_ts": now,
-        "dwell_start_ts": now,
-        "gsr_history": [],
         "last_status": "SAFE",
         "last_alert_ts": 0.0,
         "latest": None,
     })
 
-    # 1. Per-device speed & dwell-time computation
-    dt = max(1.0, now - state["last_ts"])
-    moved_m = haversine_m(state["last_lat"], state["last_lng"], payload.lat, payload.lng)
-    speed_kmh = (moved_m / dt) * 3.6
+    ist_now = datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)
+    ist_hour = payload.simulate_hour if payload.simulate_hour is not None else ist_now.hour
+    is_night = 1 if (ist_hour >= 20 or ist_hour <= 5) else 0
 
-    if moved_m < 25.0:
-        dwell_sec = now - state["dwell_start_ts"]
-    else:
-        state["dwell_start_ts"] = now
-        dwell_sec = 0.0
-
-    # 2. Per-device GSR z-score
-    gsr_hist: List[float] = state["gsr_history"]
-    gsr_hist.append(payload.gsr)
-    if len(gsr_hist) > 60:
-        gsr_hist.pop(0)
-    if len(gsr_hist) >= 5 and np.std(gsr_hist) > 1e-3:
-        gsr_z = float((payload.gsr - np.mean(gsr_hist)) / np.std(gsr_hist))
-    else:
-        gsr_z = 0.0
-
-    # 3. Spatial BallTree Geofence Lookup (<2ms)
+    # 1. Spatial BallTree Geofence Lookup (<2ms)
     geo = zone_index.query(payload.lat, payload.lng, payload.device_id)
     matched_zone = geo["matched_zone"]
     matched_label = geo["matched_label"]
 
-    # 4. Contextual Risk ML Prediction (RandomForest)
-    utc_hour = datetime.now(timezone.utc).hour
-    ist_hour = (utc_hour + 5) % 24
-    is_night = 1 if (ist_hour >= 21 or ist_hour <= 5) else 0
+    # 2. Extract Area Environment Features
+    if matched_zone:
+        area_cat = matched_zone.get("area_category", "residential")
+        crowd_score = float(matched_zone.get("crowd_night", 0.25) if is_night else matched_zone.get("crowd_day", 0.55))
+        traffic_level = int(matched_zone.get("traffic_level", 1))
+        lighting_score = float(matched_zone.get("lighting_score", 0.65))
+        cctv = int(matched_zone.get("cctv_available", 0))
+    else:
+        area_cat = "outside"
+        crowd_score = 0.15 if is_night else 0.40
+        traffic_level = 1
+        lighting_score = 0.30 if is_night else 0.60
+        cctv = 0
 
+    time_area_mismatch = 1 if (is_night and area_cat in ("park", "water_edge", "forest")) else 0
+
+    # 3. Per-Device Schedule Check
+    sched = check_device_schedule(payload.device_id, payload.lat, payload.lng, ist_hour)
+
+    # 4. 12-Feature Context + Schedule Risk ML Prediction
     features = np.array([[
         geo["dist_to_safety_m"],
         geo["dist_to_red_m"],
         matched_label,
+        crowd_score,
+        traffic_level,
+        lighting_score,
+        cctv,
         ist_hour,
         is_night,
-        min(speed_kmh, 120.0),
-        min(dwell_sec, 3600.0),
-        np.clip(gsr_z, -3.0, 5.0),
+        time_area_mismatch,
+        sched["mismatch"],
+        sched["dist_m"],
     ]], dtype=np.float32)
 
     risk_probs = risk_model.predict_proba(features)[0]
     risk_class = int(np.argmax(risk_probs))
-    risk_score = float(risk_probs[2])  # Probability of UNSAFE
+    risk_score = float(risk_probs[2])
 
-    # Hard safety overrides: Explicit Red Zone or Fall Flag -> UNSAFE
-    if matched_label == 2 or payload.fall_flag == 1:
+    # Hard safety overrides: Red Zone, Park-at-Night, or Fall -> UNSAFE
+    if matched_label == 2 or time_area_mismatch == 1 or payload.fall_flag == 1:
         risk_class = 2
-        risk_score = max(risk_score, 0.95)
+        risk_score = max(risk_score, 0.92)
 
     final_status = RISK_NAMES[risk_class]
     zone_label = ZONE_NAMES.get(matched_label, "OUTSIDE_ZONES")
@@ -239,7 +283,15 @@ def receive_telemetry(payload: TelemetryIn):
         state["last_status"] != "UNSAFE" or (now - state["last_alert_ts"]) >= ALERT_COOLDOWN_SEC
     )
     if should_alert:
-        reason = "Fall Detected" if payload.fall_flag == 1 else f"Entered {zone_label} Area: {area_name}"
+        if payload.fall_flag == 1:
+            reason = f"Fall Detected at {area_name}"
+        elif time_area_mismatch == 1:
+            reason = f"Night Risk in {area_cat.title()} Area: {area_name}"
+        elif sched["mismatch"] == 1:
+            reason = f"Schedule Mismatch! Expected at {sched['expected_place']}, now at {area_name}"
+        else:
+            reason = f"Entered {zone_label} Area: {area_name}"
+
         firebase.send_fcm_alert(
             device_id=payload.device_id,
             title=f"UNSAFE ALERT ({payload.device_id})",
@@ -264,27 +316,29 @@ def receive_telemetry(payload: TelemetryIn):
         "status": final_status,
         "zone": zone_label,
         "area": area_name,
+        "area_category": area_cat,
+        "crowd_score": round(crowd_score, 2),
+        "lighting_score": round(lighting_score, 2),
+        "schedule_mismatch": bool(sched["mismatch"]),
+        "expected_place": sched["expected_place"],
         "risk_score": round(risk_score, 3),
-        "speed_kmh": round(speed_kmh, 2),
-        "dwell_sec": int(dwell_sec),
         "gsr": payload.gsr,
-        "activity": payload.activity or ("Falling" if payload.fall_flag else "Unknown"),
+        "activity": payload.activity or ("Falling" if payload.fall_flag else "Monitoring"),
         "alert_triggered": alert_triggered,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
-    state["last_lat"] = payload.lat
-    state["last_lng"] = payload.lng
-    state["last_ts"] = now
     state["last_status"] = final_status
     state["latest"] = record
-
     firebase.log_telemetry(payload.device_id, record)
 
     return {
         "status": final_status,
         "zone": zone_label,
         "area": area_name,
+        "area_category": area_cat,
+        "schedule_mismatch": bool(sched["mismatch"]),
+        "expected_place": sched["expected_place"],
         "risk_score": round(risk_score, 3),
         "buzzer": 1 if final_status == "UNSAFE" else 0,
     }

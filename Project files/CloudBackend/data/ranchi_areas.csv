@@ -1,39 +1,71 @@
-area_name,lat,lng,radius_m,zone,zone_id,nearest_safety_m,description
-Police,23.315924,85.298197,250,Green,0,0,"police station nearby, active patrol, cctv surveillance, bright street lights, safe area"
-New Police Line,23.388017,85.31087,250,Green,0,0,"police station nearby, active patrol, cctv surveillance, bright street lights, safe area"
-New Police Line Quater,23.385662,85.311654,250,Green,0,0,"police station nearby, active patrol, cctv surveillance, bright street lights, safe area"
-HOSPITAL,23.358734,85.303009,250,Green,0,0,"hospital medical center, security staff, emergency help nearby, well lit, busy road"
-"Rajendra Institute Of Medical Sciences Hospital, Lohardaga",23.390236,85.350774,250,Green,0,0,"hospital medical center, security staff, emergency help nearby, well lit, busy road"
-Hospital Campus,23.352538,85.366908,250,Green,0,0,"hospital medical center, security staff, emergency help nearby, well lit, busy road"
-Ranchi Veterinary College,23.439179,85.339445,350,Green,0,5564,"educational campus, security guards, cctv cameras, crowded daytime, safe zone"
-ranchi womens college,23.379561,85.329752,350,Green,0,1968,"educational campus, security guards, cctv cameras, crowded daytime, safe zone"
-Birla Institute of Technology,23.417569,85.439409,350,Green,0,9542,"educational campus, security guards, cctv cameras, crowded daytime, safe zone"
-BIT Mesra,23.428758,85.423614,350,Green,0,8579,"educational campus, security guards, cctv cameras, crowded daytime, safe zone"
-Bhagawan Birsa Biological Park Zoo,23.458277,85.456384,250,Yellow,1,13166,"public park area, crowded morning and evening, quiet and dark after nightfall"
-Sidhu Kanhu Park,23.388122,85.317704,250,Yellow,1,675,"public park area, crowded morning and evening, quiet and dark after nightfall"
-war memorial park,23.397056,85.38721,250,Yellow,1,3795,"public park area, crowded morning and evening, quiet and dark after nightfall"
-Public Park,23.377045,85.329194,250,Yellow,1,2031,"public park area, crowded morning and evening, quiet and dark after nightfall"
-Patel Park,23.355345,85.30619,250,Yellow,1,498,"public park area, crowded morning and evening, quiet and dark after nightfall"
-BIT Park,23.415002,85.442667,250,Yellow,1,9774,"public park area, crowded morning and evening, quiet and dark after nightfall"
-krishna park,23.336741,85.31929,250,Yellow,1,2957,"public park area, crowded morning and evening, quiet and dark after nightfall"
-NIGAM PARK,23.360089,85.309982,250,Yellow,1,728,"public park area, crowded morning and evening, quiet and dark after nightfall"
-Children's Park,23.355535,85.314137,250,Yellow,1,1190,"public park area, crowded morning and evening, quiet and dark after nightfall"
-ashok nagar park,23.348949,85.305208,250,Yellow,1,1111,"public park area, crowded morning and evening, quiet and dark after nightfall"
-Mecon Colony Park,23.337318,85.310212,250,Yellow,1,2492,"public park area, crowded morning and evening, quiet and dark after nightfall"
-Nehru Park,23.292631,85.290457,250,Yellow,1,2708,"public park area, crowded morning and evening, quiet and dark after nightfall"
-Ranchi Ring Road,23.40832,85.255231,400,Red,2,6110,"high speed highway stretch, heavy vehicles, poor lighting, isolated roadside, unsafe for walking"
-Ranchi Ring Road,23.44447,85.416538,400,Red,2,9022,"high speed highway stretch, heavy vehicles, poor lighting, isolated roadside, unsafe for walking"
-Ranchi Ring Road,23.446238,85.430042,400,Red,2,10208,"high speed highway stretch, heavy vehicles, poor lighting, isolated roadside, unsafe for walking"
-Ranchi Ring Road,23.413637,85.263767,400,Red,2,5588,"high speed highway stretch, heavy vehicles, poor lighting, isolated roadside, unsafe for walking"
-Ranchi Ring Road,23.455611,85.298867,400,Red,2,7615,"high speed highway stretch, heavy vehicles, poor lighting, isolated roadside, unsafe for walking"
-Kanke Dam,23.397384,85.302883,400,Red,2,1323,"isolated lakeside or dam road, dark at night, no street lights, very few people"
-Kanke Dam,23.405078,85.305015,400,Red,2,1989,"isolated lakeside or dam road, dark at night, no street lights, very few people, far from police help, unsafe stretch"
-Dhurwa Dam,23.284917,85.258486,400,Red,2,5323,"isolated lakeside or dam road, dark at night, no street lights, very few people, far from police help, unsafe stretch"
-Hatia Dam,23.288055,85.250126,400,Red,2,5806,"isolated lakeside or dam road, dark at night, no street lights, very few people, far from police help, unsafe stretch"
-Tupudānā,23.267231,85.308194,400,Red,2,5510,"high speed highway stretch, heavy vehicles, poor lighting, isolated roadside, unsafe for walking"
-Namkum,23.279098,85.39463,300,Yellow,1,8643,"residential or suburban neighborhood, moderate traffic, quiet streets at night, limited shops"
-Namkum,23.354667,85.381494,300,Yellow,1,1508,"residential or suburban neighborhood, moderate traffic, quiet streets at night, limited shops"
-Nāmkom,23.340138,85.364706,300,Yellow,1,1397,"residential or suburban neighborhood, moderate traffic, quiet streets at night, limited shops"
-बूटी मोड़,23.395423,85.384365,300,Yellow,1,3476,"residential or suburban neighborhood, moderate traffic, quiet streets at night, limited shops"
-Lalpur Chowk,23.372151,85.338293,300,Green,0,2380,"busy commercial market, crowded public place, shops open, street lights, cctv nearby"
-Albert Ekka Chowk,23.370197,85.324903,300,Green,0,2188,"busy commercial market, crowded public place, shops open, street lights, cctv nearby"
+area_name,lat,lng,radius_m,zone,zone_id,area_category,nearest_safety_m,nearest_red_m,crowd_day,crowd_night,traffic_level,lighting_score,cctv_available,elevation_m,description
+Police,23.315924,85.298197,250,Green,0,safety_hub,0,5283,0.85,0.7,1,0.95,1,661.0,"police station nearby, active patrol, cctv surveillance, bright street lights, safe area"
+New Police Line,23.388017,85.31087,250,Green,0,safety_hub,0,1323,0.85,0.7,1,0.95,1,655.0,"police station nearby, active patrol, cctv surveillance, bright street lights, safe area"
+New Police Line Quater,23.385662,85.311654,250,Green,0,safety_hub,0,1581,0.85,0.7,1,0.95,1,657.0,"police station nearby, active patrol, cctv surveillance, bright street lights, safe area"
+HOSPITAL,23.358734,85.303009,250,Green,0,safety_hub,0,1036,0.85,0.7,1,0.95,1,655.0,"hospital medical center, security staff, emergency help nearby, well lit, busy road"
+"Rajendra Institute Of Medical Sciences Hospital, Lohardaga",23.390236,85.350774,250,Green,0,safety_hub,0,1635,0.85,0.7,1,0.95,1,644.0,"hospital medical center, security staff, emergency help nearby, well lit, busy road"
+Hospital Campus,23.352538,85.366908,250,Green,0,safety_hub,0,2795,0.85,0.7,1,0.95,1,613.0,"hospital medical center, security staff, emergency help nearby, well lit, busy road"
+Ranchi Veterinary College,23.439179,85.339445,350,Green,0,campus,0,4525,0.9,0.25,1,0.85,1,624.0,"educational campus, security guards, cctv cameras, crowded daytime, safe zone"
+ranchi womens college,23.379561,85.329752,350,Green,0,campus,0,2237,0.9,0.25,1,0.85,1,653.0,"educational campus, security guards, cctv cameras, crowded daytime, safe zone"
+Birla Institute of Technology,23.417569,85.439409,350,Green,0,campus,0,3328,0.9,0.25,1,0.85,1,612.0,"educational campus, security guards, cctv cameras, crowded daytime, safe zone"
+BIT Mesra,23.428758,85.423614,350,Green,0,campus,0,1890,0.9,0.25,1,0.85,1,613.0,"educational campus, security guards, cctv cameras, crowded daytime, safe zone"
+Bhagawan Birsa Biological Park Zoo,23.458277,85.456384,250,Yellow,1,park,4685,864,0.75,0.1,0,0.35,0,607.0,"public park area, crowded morning and evening, quiet and dark after nightfall"
+Sidhu Kanhu Park,23.388122,85.317704,250,Yellow,1,park,675,1830,0.75,0.1,0,0.35,0,659.0,"public park area, crowded morning and evening, quiet and dark after nightfall"
+war memorial park,23.397056,85.38721,250,Yellow,1,park,3795,4305,0.75,0.1,0,0.35,0,634.0,"public park area, crowded morning and evening, quiet and dark after nightfall"
+Public Park,23.377045,85.329194,250,Yellow,1,park,286,2210,0.75,0.1,0,0.35,0,652.0,"public park area, crowded morning and evening, quiet and dark after nightfall"
+Patel Park,23.355345,85.30619,250,Yellow,1,park,497,956,0.75,0.1,0,0.35,0,652.0,"public park area, crowded morning and evening, quiet and dark after nightfall"
+BIT Park,23.415002,85.442667,250,Yellow,1,park,438,3704,0.75,0.1,0,0.35,0,600.0,"public park area, crowded morning and evening, quiet and dark after nightfall"
+krishna park,23.336741,85.31929,250,Yellow,1,park,684,2838,0.75,0.1,0,0.35,0,640.0,"public park area, crowded morning and evening, quiet and dark after nightfall"
+NIGAM PARK,23.360089,85.309982,250,Yellow,1,park,728,320,0.75,0.1,0,0.35,0,645.0,"public park area, crowded morning and evening, quiet and dark after nightfall"
+Children's Park,23.355535,85.314137,250,Yellow,1,park,1190,683,0.75,0.1,0,0.35,0,643.0,"public park area, crowded morning and evening, quiet and dark after nightfall"
+ashok nagar park,23.348949,85.305208,250,Yellow,1,park,1111,1595,0.75,0.1,0,0.35,0,649.0,"public park area, crowded morning and evening, quiet and dark after nightfall"
+Mecon Colony Park,23.337318,85.310212,250,Yellow,1,park,890,2705,0.75,0.1,0,0.35,0,644.0,"public park area, crowded morning and evening, quiet and dark after nightfall"
+Nehru Park,23.292631,85.290457,250,Yellow,1,park,2708,3355,0.75,0.1,0,0.35,0,661.0,"public park area, crowded morning and evening, quiet and dark after nightfall"
+Ranchi Ring Road,23.40832,85.255231,400,Red,2,highway,868,0,0.5,0.15,2,0.25,0,698.0,"high speed highway stretch, heavy vehicles, poor lighting, isolated roadside, unsafe for walking"
+Ranchi Ring Road,23.44447,85.416538,400,Red,2,highway,1890,0,0.5,0.15,2,0.25,0,614.0,"high speed highway stretch, heavy vehicles, poor lighting, isolated roadside, unsafe for walking"
+Ranchi Ring Road,23.446238,85.430042,400,Red,2,highway,2051,0,0.5,0.15,2,0.25,0,599.0,"high speed highway stretch, heavy vehicles, poor lighting, isolated roadside, unsafe for walking"
+Ranchi Ring Road,23.413637,85.263767,400,Red,2,highway,1721,0,0.5,0.15,2,0.25,0,656.0,"high speed highway stretch, heavy vehicles, poor lighting, isolated roadside, unsafe for walking"
+Ranchi Ring Road,23.455611,85.298867,400,Red,2,highway,4525,0,0.5,0.15,2,0.25,0,624.0,"high speed highway stretch, heavy vehicles, poor lighting, isolated roadside, unsafe for walking"
+Kanke Dam,23.397384,85.302883,400,Red,2,water_edge,1129,0,0.45,0.05,0,0.15,0,646.0,"isolated lakeside or dam road, dark at night, no street lights, very few people"
+Kanke Dam,23.405078,85.305015,400,Red,2,safety_hub,630,0,0.85,0.7,1,0.95,1,644.0,"isolated lakeside or dam road, dark at night, no street lights, very few people, far from police help, unsafe stretch"
+Dhurwa Dam,23.284917,85.258486,400,Red,2,safety_hub,5323,0,0.85,0.7,1,0.95,1,669.0,"isolated lakeside or dam road, dark at night, no street lights, very few people, far from police help, unsafe stretch"
+Hatia Dam,23.288055,85.250126,400,Red,2,safety_hub,5806,0,0.85,0.7,1,0.95,1,669.0,"isolated lakeside or dam road, dark at night, no street lights, very few people, far from police help, unsafe stretch"
+Tupudānā,23.267231,85.308194,400,Red,2,highway,3242,0,0.5,0.15,2,0.25,0,652.0,"high speed highway stretch, heavy vehicles, poor lighting, isolated roadside, unsafe for walking"
+Namkum,23.279098,85.39463,300,Yellow,1,residential,7878,8927,0.55,0.25,1,0.65,0,639.0,"residential or suburban neighborhood, moderate traffic, quiet streets at night, limited shops"
+Namkum,23.354667,85.381494,300,Yellow,1,residential,1508,3754,0.55,0.25,1,0.65,0,620.0,"residential or suburban neighborhood, moderate traffic, quiet streets at night, limited shops"
+Nāmkom,23.340138,85.364706,300,Yellow,1,residential,1397,3889,0.55,0.25,1,0.65,0,621.0,"residential or suburban neighborhood, moderate traffic, quiet streets at night, limited shops"
+बूटी मोड़,23.395423,85.384365,300,Yellow,1,residential,3476,3963,0.55,0.25,1,0.65,0,635.0,"residential or suburban neighborhood, moderate traffic, quiet streets at night, limited shops"
+Lalpur Chowk,23.372151,85.338293,300,Green,0,market,0,1224,0.95,0.55,2,0.9,1,644.0,"busy commercial market, crowded public place, shops open, street lights, cctv nearby"
+Albert Ekka Chowk,23.370197,85.324903,300,Green,0,market,0,1575,0.95,0.55,2,0.9,1,658.0,"busy commercial market, crowded public place, shops open, street lights, cctv nearby"
+Dorunda,23.33597,85.325,300,Yellow,1,residential,1048,3108,0.55,0.25,1,0.65,0,637.0,residential area in ranchi
+Hinoo,23.328942,85.317005,300,Green,0,market,0,3651,0.95,0.55,2,0.9,1,651.0,market area in ranchi
+Lakshmi Nursing Home,23.331365,85.316042,250,Green,0,safety_hub,0,3372,0.85,0.7,1,0.95,1,647.0,safety hub area in ranchi
+Bariātu,23.375065,85.276212,300,Yellow,1,residential,1489,3684,0.55,0.25,1,0.65,0,679.0,residential area in ranchi
+Bariātu,23.395838,85.352848,300,Yellow,1,residential,658,2253,0.55,0.25,1,0.65,0,642.0,residential area in ranchi
+Ratu Road,23.400527,85.254794,300,Green,0,market,0,868,0.95,0.55,2,0.9,1,706.0,market area in ranchi
+Ratu Road,23.387605,85.281327,300,Green,0,market,0,2454,0.95,0.55,2,0.9,1,672.0,market area in ranchi
+Ratu Road,23.384586,85.288209,300,Green,0,market,0,2066,0.95,0.55,2,0.9,1,665.0,market area in ranchi
+Ratu Road,23.382722,85.294168,300,Green,0,market,0,1857,0.95,0.55,2,0.9,1,666.0,market area in ranchi
+Harmu,23.361536,85.312691,400,Red,2,water_edge,1036,0,0.45,0.05,0,0.15,0,635.0,water edge area in ranchi
+Harmu,23.360813,85.306037,300,Yellow,1,residential,386,684,0.55,0.25,1,0.65,0,650.0,residential area in ranchi
+RANCHI,23.377923,85.31569,300,Yellow,1,residential,954,1848,0.55,0.25,1,0.65,0,666.0,residential area in ranchi
+Argorā,23.350451,85.292668,300,Yellow,1,residential,1401,2387,0.55,0.25,1,0.65,0,663.0,residential area in ranchi
+Argora,23.347292,85.314991,300,Yellow,1,residential,1765,1601,0.55,0.25,1,0.65,0,640.0,residential area in ranchi
+Kokar,23.375584,85.352107,350,Red,2,industrial,1461,0,0.6,0.1,1,0.3,0,634.0,industrial area in ranchi
+sadar thana;kokar,23.37251,85.350275,350,Red,2,industrial,1224,0,0.6,0.1,1,0.3,0,632.0,industrial area in ranchi
+Ranchi,23.349319,85.335569,300,Green,0,market,0,2702,0.95,0.55,2,0.9,1,631.0,market area in ranchi
+Hatia Railway Station,23.313134,85.305853,300,Green,0,market,0,5110,0.95,0.55,2,0.9,1,652.0,market area in ranchi
+"Birsa Munda Airport, Ranchi",23.317145,85.325264,250,Green,0,safety_hub,0,5100,0.85,0.7,1,0.95,1,654.0,safety hub area in ranchi
+Kanke road,23.41038,85.315935,300,Yellow,1,residential,669,1261,0.55,0.25,1,0.65,0,645.0,residential area in ranchi
+Tatisilwai Junction,23.369941,85.436613,300,Green,0,market,0,817,0.95,0.55,2,0.9,1,614.0,market area in ranchi
+Tāti,23.377188,85.437911,350,Red,2,industrial,817,0,0.6,0.1,1,0.3,0,612.0,industrial area in ranchi
+Butterfly Park Ranchi,23.466028,85.455806,400,Red,2,highway,5288,0,0.5,0.15,2,0.25,0,605.0,highway area in ranchi
+Zila School Ground,23.369321,85.321274,350,Green,0,campus,0,1232,0.9,0.25,1,0.85,1,655.0,campus area in ranchi
+Eeast point school,23.374567,85.335514,350,Green,0,campus,0,1524,0.9,0.25,1,0.85,1,645.0,campus area in ranchi
+Don Bosco School Road,23.294645,85.31938,350,Green,0,campus,0,3255,0.9,0.25,1,0.85,1,645.0,campus area in ranchi
+Zila School road,23.370155,85.323063,350,Green,0,campus,0,1428,0.9,0.25,1,0.85,1,657.0,campus area in ranchi
+Cambrian school internal road,23.397911,85.313927,350,Green,0,campus,0,1129,0.9,0.25,1,0.85,1,653.0,campus area in ranchi
+St. Charles School Rd,23.295174,85.317244,350,Green,0,campus,0,3242,0.9,0.25,1,0.85,1,646.0,campus area in ranchi
+Kids park school road,23.405073,85.319015,350,Green,0,campus,0,1429,0.9,0.25,1,0.85,1,648.0,campus area in ranchi
+Montfort School Internal Road,23.410624,85.306297,350,Green,0,campus,0,630,0.9,0.25,1,0.85,1,637.0,campus area in ranchi
+"Delhi Public School,SAIL Satellite Colony,Ranchi",23.333066,85.300535,350,Green,0,campus,0,3400,0.9,0.25,1,0.85,1,646.0,campus area in ranchi

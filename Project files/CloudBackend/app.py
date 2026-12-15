@@ -1,10 +1,11 @@
 """
 Hugging Face Spaces Entry Point (Gradio SDK + ZeroGPU compatible).
 Provides:
-  - Tab 1: Live GPS Tester (Browser Geolocation + Quick Ranchi Presets + ML Status Card)
-  - Tab 2: Saved Coordinates & Zones Table (Filterable list of all active zones)
+  - Tab 1: Live GPS & Context ML Tester (Browser Geolocation + Hour Simulator + Ranchi Presets)
+  - Tab 2: Saved Coordinates & Zones Table (70+ Ranchi & Custom Zones)
   - Tab 3: Parent Custom Zone Creator (Cloud NLP + BallTree update)
-  - FastAPI REST Endpoints (/telemetry, /zones, /device/{id}/latest, /health, /docs)
+  - Tab 4: Per-Device Schedule Manager (10+ Devices)
+  - FastAPI REST Endpoints (/telemetry, /zones, /schedule, /device/{id}/latest, /health, /docs)
 """
 
 import gradio as gr
@@ -18,11 +19,14 @@ except Exception:
         return fn
 
 from backend.main import (
+    ScheduleCreateIn,
     TelemetryIn,
     ZoneCreateIn,
     api_router,
     create_zone,
+    get_schedule,
     receive_telemetry,
+    set_schedule,
     zone_index,
 )
 
@@ -38,6 +42,11 @@ def format_status_html(res: dict) -> str:
     else:
         bg, border, badge = "#DCFCE7", "#16A34A", "#15803D"
 
+    sched_line = ""
+    if res.get("expected_place"):
+        sched_badge = "MISMATCH!" if res.get("schedule_mismatch") else "ON SCHEDULE"
+        sched_line = f"<div style='color:#334155; font-size:13px; margin-top:4px;'><b>Schedule ({res['expected_place']}):</b> {sched_badge}</div>"
+
     return f"""
     <div style="background:{bg}; border:2px solid {border}; border-radius:12px; padding:16px; font-family:sans-serif;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -46,14 +55,15 @@ def format_status_html(res: dict) -> str:
         </span>
         <span style="color:#334155; font-size:13px;"><b>Risk Score:</b> {res['risk_score']} | <b>Buzzer:</b> {'ON (1)' if res['buzzer'] else 'OFF (0)'}</span>
       </div>
-      <div style="color:#0F172A; font-size:16px; font-weight:bold;">Area: {res['area']}</div>
+      <div style="color:#0F172A; font-size:16px; font-weight:bold;">Area: {res['area']} ({res.get('area_category', 'area')})</div>
       <div style="color:#334155; font-size:14px; margin-top:4px;"><b>Zone Classification:</b> {res['zone']}</div>
+      {sched_line}
     </div>
     """
 
 
 @gpu_decorator
-def ui_test_telemetry(device_id: str, lat: float, lng: float, gsr: float, fall: bool):
+def ui_test_telemetry(device_id: str, lat: float, lng: float, gsr: float, fall: bool, sim_hour: int):
     res = receive_telemetry(
         TelemetryIn(
             device_id=(device_id or "VG_001").strip(),
@@ -61,11 +71,13 @@ def ui_test_telemetry(device_id: str, lat: float, lng: float, gsr: float, fall: 
             lng=float(lng),
             gsr=float(gsr),
             fall_flag=1 if fall else 0,
+            simulate_hour=int(sim_hour),
         )
     )
     summary = (
         f"Status: {res['status']} | Zone: {res['zone']} | "
-        f"Area: {res['area']} | Risk Score: {res['risk_score']} | Buzzer: {res['buzzer']}"
+        f"Area: {res['area']} | Risk Score: {res['risk_score']} | "
+        f"Schedule Mismatch: {res['schedule_mismatch']} | Buzzer: {res['buzzer']}"
     )
     return format_status_html(res), summary
 
@@ -83,19 +95,20 @@ def get_saved_zones_df(zone_filter: str = "ALL", search_text: str = ""):
         rows.append({
             "Name": z["name"],
             "Zone": z_name,
+            "Category": z.get("area_category", "area"),
             "Latitude": round(float(z["lat"]), 6),
             "Longitude": round(float(z["lng"]), 6),
             "Radius (m)": int(z["radius_m"]),
-            "Source": z.get("source", "ranchi_osm"),
+            "Crowd (D/N)": f"{z.get('crowd_day', 0.5)}/{z.get('crowd_night', 0.2)}",
+            "Light": z.get("lighting_score", 0.5),
             "Device": z.get("device_id") or "Global",
-            "Description": z["description"],
         })
     df = pd.DataFrame(rows)
     count_msg = f"Showing **{len(rows)}** of **{len(zones)}** saved coordinates/zones."
     return count_msg, df
 
 
-def ui_add_zone(device_id: str, name: str, lat: float, lng: float, radius_m: float, desc: str):
+def ui_add_zone(device_id: str, name: str, lat: float, lng: float, radius_m: float, category: str, desc: str):
     if not name or not desc:
         return "Please enter both Area Name and Description.", *get_saved_zones_df()
     res = create_zone(
@@ -105,6 +118,7 @@ def ui_add_zone(device_id: str, name: str, lat: float, lng: float, radius_m: flo
             lat=float(lat),
             lng=float(lng),
             radius_m=float(radius_m),
+            area_category=category,
             description=desc.strip(),
         )
     )
@@ -112,6 +126,23 @@ def ui_add_zone(device_id: str, name: str, lat: float, lng: float, radius_m: flo
     msg = f"Saved '{z['name']}' -> NLP Classified as {z['zone']} (confidence: {z['nlp_confidence']})"
     count_msg, df = get_saved_zones_df()
     return msg, count_msg, df
+
+
+def ui_add_schedule(device_id: str, place: str, lat: float, lng: float, radius_m: float, start_h: int, end_h: int):
+    dev = (device_id or "VG_001").strip()
+    set_schedule(
+        ScheduleCreateIn(
+            device_id=dev,
+            place_name=place.strip(),
+            lat=float(lat),
+            lng=float(lng),
+            radius_m=float(radius_m),
+            start_hour=int(start_h),
+            end_hour=int(end_h),
+        )
+    )
+    rules = get_schedule(dev)["schedules"]
+    return f"Saved schedule for {dev}! Total rules: {len(rules)}", pd.DataFrame(rules)
 
 
 GEOLOCATION_JS = """
@@ -134,16 +165,16 @@ GEOLOCATION_JS = """
 
 
 with gr.Blocks(title="VitalGuard-AI Cloud ML") as demo:
-    gr.Markdown("# VitalGuard-AI: Cloud ML & Geofencing Control Panel")
+    gr.Markdown("# VitalGuard-AI: Cloud ML & Geofencing Control Panel (v2)")
     gr.Markdown(
-        "Test live browser GPS coordinates against the **ML Risk Engine**, inspect all **Saved Ranchi & Custom Coordinates**, or add **Parent Custom Zones**."
+        "12-Feature Context + Schedule Risk ML | 70+ Ranchi Coordinates | Multi-Device Ready (`10+` devices)"
     )
 
     with gr.Tab("1. Live GPS & ML Tester"):
         with gr.Row():
             gps_btn = gr.Button("Use My Current GPS Location", variant="primary")
             preset_mesra = gr.Button("BIT Mesra (Green)")
-            preset_park = gr.Button("BIT Park (Yellow)")
+            preset_park = gr.Button("BIT Park (Day=Safe, Night=Red)")
             preset_ring = gr.Button("Ring Road (Red)")
             preset_kanke = gr.Button("Kanke Dam (Red)")
 
@@ -154,6 +185,7 @@ with gr.Blocks(title="VitalGuard-AI Cloud ML") as demo:
             lat_in = gr.Number(label="Latitude", value=23.428758, precision=6)
             lng_in = gr.Number(label="Longitude", value=85.423614, precision=6)
             gsr_in = gr.Number(label="GSR (Stress)", value=1850)
+            sim_hour_in = gr.Slider(0, 23, value=14, step=1, label="Hour of Day (Test Day vs Night)")
             fall_in = gr.Checkbox(label="Simulate Fall", value=False)
 
         btn_tel = gr.Button("Run Cloud ML Risk Check", variant="primary")
@@ -161,14 +193,14 @@ with gr.Blocks(title="VitalGuard-AI Cloud ML") as demo:
         out_tel = gr.Textbox(label="Raw API Response")
 
         gps_btn.click(fn=None, inputs=None, outputs=[lat_in, lng_in, gps_status], js=GEOLOCATION_JS)
-        preset_mesra.click(lambda: (23.428758, 85.423614, "Preset: BIT Mesra (Green)"), outputs=[lat_in, lng_in, gps_status])
-        preset_park.click(lambda: (23.415002, 85.442667, "Preset: BIT Park (Yellow)"), outputs=[lat_in, lng_in, gps_status])
-        preset_ring.click(lambda: (23.444470, 85.416538, "Preset: Ranchi Ring Road (Red)"), outputs=[lat_in, lng_in, gps_status])
-        preset_kanke.click(lambda: (23.405078, 85.305015, "Preset: Kanke Dam (Red)"), outputs=[lat_in, lng_in, gps_status])
+        preset_mesra.click(lambda: (23.428758, 85.423614, "Preset: BIT Mesra"), outputs=[lat_in, lng_in, gps_status])
+        preset_park.click(lambda: (23.415002, 85.442667, "Preset: BIT Park (Try Hour=14 vs Hour=22!)"), outputs=[lat_in, lng_in, gps_status])
+        preset_ring.click(lambda: (23.444470, 85.416538, "Preset: Ranchi Ring Road"), outputs=[lat_in, lng_in, gps_status])
+        preset_kanke.click(lambda: (23.405078, 85.305015, "Preset: Kanke Dam"), outputs=[lat_in, lng_in, gps_status])
 
         btn_tel.click(
             ui_test_telemetry,
-            inputs=[dev_in, lat_in, lng_in, gsr_in, fall_in],
+            inputs=[dev_in, lat_in, lng_in, gsr_in, fall_in, sim_hour_in],
             outputs=[out_html, out_tel],
         )
 
@@ -193,6 +225,10 @@ with gr.Blocks(title="VitalGuard-AI Cloud ML") as demo:
         with gr.Row():
             z_dev = gr.Textbox(label="Device ID (blank = global)", value="VG_001")
             z_name = gr.Textbox(label="Area Name", value="School Gate")
+            z_cat = gr.Dropdown(
+                choices=["campus", "market", "park", "residential", "highway", "safety_hub"],
+                value="campus", label="Category"
+            )
             z_lat = gr.Number(label="Latitude", value=23.4175, precision=6)
             z_lng = gr.Number(label="Longitude", value=85.4394, precision=6)
             z_rad = gr.Number(label="Radius (m)", value=250)
@@ -206,8 +242,27 @@ with gr.Blocks(title="VitalGuard-AI Cloud ML") as demo:
         z_gps_btn.click(fn=None, inputs=None, outputs=[z_lat, z_lng, z_gps_status], js=GEOLOCATION_JS)
         btn_zone.click(
             ui_add_zone,
-            inputs=[z_dev, z_name, z_lat, z_lng, z_rad, z_desc],
+            inputs=[z_dev, z_name, z_lat, z_lng, z_rad, z_cat, z_desc],
             outputs=[out_zone, zones_count_md, zones_table],
+        )
+
+    with gr.Tab("4. Per-Device Schedule (10+ Devices)"):
+        with gr.Row():
+            s_dev = gr.Textbox(label="Device ID", value="VG_001")
+            s_place = gr.Textbox(label="Expected Place", value="BIT Mesra Campus")
+            s_lat = gr.Number(label="Expected Latitude", value=23.428758, precision=6)
+            s_lng = gr.Number(label="Expected Longitude", value=85.423614, precision=6)
+            s_rad = gr.Number(label="Radius (m)", value=350)
+        with gr.Row():
+            s_start = gr.Slider(0, 23, value=9, step=1, label="Start Hour (IST)")
+            s_end = gr.Slider(0, 23, value=17, step=1, label="End Hour (IST)")
+        btn_sched = gr.Button("Save Device Schedule", variant="primary")
+        out_sched_msg = gr.Textbox(label="Schedule Status")
+        out_sched_df = gr.Dataframe(label="Active Schedules for Device", interactive=False)
+        btn_sched.click(
+            ui_add_schedule,
+            inputs=[s_dev, s_place, s_lat, s_lng, s_rad, s_start, s_end],
+            outputs=[out_sched_msg, out_sched_df],
         )
 
 if __name__ == "__main__":
