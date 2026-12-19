@@ -48,6 +48,18 @@ def format_status_html(res: dict) -> str:
         sched_badge = "MISMATCH!" if res.get("schedule_mismatch") else "ON SCHEDULE"
         sched_line = f"<div style='color:#334155; font-size:13px; margin-top:4px;'><b>Schedule ({res['expected_place']}):</b> {sched_badge}</div>"
 
+    nearby_line = ""
+    ng = res.get("nearest_green")
+    ny = res.get("nearest_yellow")
+    if res.get("zone") == "OUTSIDE_ZONES" or ng or ny:
+        parts = []
+        if ng:
+            parts.append(f"<b>Nearest Green:</b> {ng['name']} ({ng['distance_m']} m)")
+        if ny:
+            parts.append(f"<b>Nearest Yellow:</b> {ny['name']} ({ny['distance_m']} m)")
+        if parts:
+            nearby_line = "<div style='color:#1E293B; font-size:13px; margin-top:6px; padding-top:6px; border-top:1px solid rgba(0,0,0,0.1);'>" + " &nbsp;|&nbsp; ".join(parts) + "</div>"
+
     return f"""
     <div style="background:{bg}; border:2px solid {border}; border-radius:12px; padding:16px; font-family:sans-serif;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -59,6 +71,7 @@ def format_status_html(res: dict) -> str:
       <div style="color:#0F172A; font-size:16px; font-weight:bold;">Area: {res['area']} ({res.get('area_category', 'area')})</div>
       <div style="color:#334155; font-size:14px; margin-top:4px;"><b>Zone Classification:</b> {res['zone']}</div>
       {sched_line}
+      {nearby_line}
     </div>
     """
 
@@ -81,6 +94,19 @@ def ui_test_telemetry(device_id: str, lat: float, lng: float, gsr: float, fall: 
         f"Schedule Mismatch: {res['schedule_mismatch']} | Buzzer: {res['buzzer']}"
     )
     return format_status_html(res), summary
+
+
+@gpu_decorator
+def api_telemetry_json(device_id: str, lat: float, lng: float, gsr: float, fall_flag: int):
+    return receive_telemetry(
+        TelemetryIn(
+            device_id=(device_id or "VG_001").strip(),
+            lat=float(lat),
+            lng=float(lng),
+            gsr=float(gsr),
+            fall_flag=int(fall_flag),
+        )
+    )
 
 
 def get_saved_zones_df(zone_filter: str = "ALL", search_text: str = ""):
@@ -231,6 +257,17 @@ with gr.Blocks(title="JCSTI Cloud ML") as demo:
             outputs=[out_html, out_tel],
         )
 
+        # Native Gradio 6 API endpoint for Android / ESP32 (/gradio_api/call/telemetry_json)
+        api_json_out = gr.JSON(visible=False)
+        api_fall_num = gr.Number(value=0, visible=False)
+        api_trigger_btn = gr.Button("API", visible=False)
+        api_trigger_btn.click(
+            api_telemetry_json,
+            inputs=[dev_in, lat_in, lng_in, gsr_in, api_fall_num],
+            outputs=api_json_out,
+            api_name="telemetry_json",
+        )
+
     with gr.Tab("2. Saved Coordinates & Zones"):
         with gr.Row():
             filter_dd = gr.Dropdown(choices=["ALL", "GREEN", "YELLOW", "RED"], value="ALL", label="Filter by Zone")
@@ -302,6 +339,7 @@ with gr.Blocks(title="JCSTI Cloud ML") as demo:
         req_logs_df = gr.Dataframe(value=init_logs, interactive=False, wrap=True)
 
         refresh_logs_btn.click(get_live_monitor, outputs=[conn_banner, conn_devices_df, req_logs_df])
+        demo.load(get_live_monitor, outputs=[conn_banner, conn_devices_df, req_logs_df])
         try:
             timer = gr.Timer(3)
             timer.tick(get_live_monitor, outputs=[conn_banner, conn_devices_df, req_logs_df])
@@ -310,9 +348,10 @@ with gr.Blocks(title="JCSTI Cloud ML") as demo:
 
 if __name__ == "__main__":
     demo.launch(prevent_thread_lock=True)
-    # Place FastAPI API routes BEFORE Gradio's catch-all SPA route
+    # Place FastAPI API routes BEFORE Gradio's catch-all route (both / and /gradio_api/jcsti)
     gradio_routes = list(demo.app.router.routes)
     demo.app.router.routes.clear()
     demo.app.include_router(api_router)
+    demo.app.include_router(api_router, prefix="/gradio_api/jcsti")
     demo.app.router.routes.extend(gradio_routes)
     demo.block_thread()

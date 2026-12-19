@@ -1,7 +1,11 @@
 [
     {
-        "merged": "com.vitalguard.tester.app-merged_res-31:/drawable_jcsti_logo.png.flat",
-        "source": "com.vitalguard.tester.app-main-33:/drawable/jcsti_logo.png"
+        "merged": "/Users/sayan/.gradle/daemon/8.5/com.vitalguard.tester.app-merged_res-31:/layout_activity_main.xml.flat",
+        "source": "/Users/sayan/.gradle/daemon/8.5/com.vitalguard.tester.app-main-33:/layout/activity_main.xml"
+    },
+    {
+        "merged": "/Users/sayan/.gradle/daemon/8.5/com.vitalguard.tester.app-merged_res-31:/drawable_jcsti_logo.png.flat",
+        "source": "/Users/sayan/.gradle/daemon/8.5/com.vitalguard.tester.app-main-33:/drawable/jcsti_logo.png"
     },
     {
         "merged": "com.vitalguard.tester.app-merged_res-31:/layout_activity_main.xml.flat",

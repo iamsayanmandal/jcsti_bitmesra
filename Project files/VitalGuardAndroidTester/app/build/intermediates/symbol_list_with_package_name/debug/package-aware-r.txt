@@ -3077,6 +3077,7 @@ id blocking
 id bottom
 id bounce
 id btnSendOnce
+id btnTestHealth
 id buttonPanel
 id cancel_button
 id cardResult
