@@ -331,6 +331,11 @@ class MainActivity : AppCompatActivity() {
                 val risk = json.optDouble("risk_score", 0.0)
                 val buzzer = json.optInt("buzzer", 0)
                 val schedMismatch = json.optBoolean("schedule_mismatch", false)
+                val weather = json.optString("weather", "Clear")
+                val isDark = json.optBoolean("is_dark", false)
+                val speedKmh = json.optDouble("speed_kmh", 0.0)
+                val dwellSec = json.optInt("dwell_sec", 0)
+                val anomaly = json.optBoolean("anomaly_detected", false)
 
                 val reasonsArr = json.optJSONArray("risk_reasons")
                 val reasonsSb = StringBuilder()
@@ -359,8 +364,10 @@ class MainActivity : AppCompatActivity() {
 
                 runOnUiThread {
                     val modeTag = if (matchType.isNotEmpty()) " [$matchType]" else ""
+                    val lightTag = if (isDark) "Dark/Night" else "Daylight"
+                    val anomTag = if (anomaly) " | ANOMALY!" else ""
                     val details =
-                        "Area: $area ($category)$modeTag\nRisk Score: $risk\nSchedule Mismatch: $schedMismatch\nBuzzer: ${if (buzzer == 1) "ON" else "OFF"}$reasonsSb$nearbyInfo"
+                        "Area: $area ($category)$modeTag\nContext: $weather ($lightTag) | Speed: $speedKmh km/h | Dwell: ${dwellSec}s$anomTag\nSmooth Risk: $risk | Schedule Mismatch: $schedMismatch | Buzzer: ${if (buzzer == 1) "ON" else "OFF"}$reasonsSb$nearbyInfo"
                     when (status) {
                         "UNSAFE" -> setCardState("#FEE2E2", "#B91C1C", "CONNECTED | $status ($zone)", details)
                         "CAUTION" -> setCardState("#FEF3C7", "#B45309", "CONNECTED | $status ($zone)", details)

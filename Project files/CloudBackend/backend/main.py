@@ -1,6 +1,6 @@
 """
-VitalGuard-AI Cloud Backend (FastAPI + 12-Feature Risk ML + NLP + BallTree + Schedule + FCM)
-Designed for 10+ concurrent ESP32-S3 / Android devices and Hugging Face Spaces deployment.
+JCSTI Cloud Backend (FastAPI + 16-Feature Calibrated HistGradientBoosting +
+IsolationForest Anomaly ML + Open-Meteo Live Weather/Sunset + BallTree + EMA Smoothing)
 """
 
 import collections
@@ -35,15 +35,17 @@ if not os.path.isfile(RANCHI_CSV):
 
 NLP_MODEL_PATH = os.path.join(ML_DIR, "cloud_nlp_pipeline.pkl")
 RISK_MODEL_PATH = os.path.join(ML_DIR, "risk_rf_model.pkl")
+ANOMALY_MODEL_PATH = os.path.join(ML_DIR, "anomaly_iforest.pkl")
 
 ZONE_NAMES = {0: "GREEN", 1: "YELLOW", 2: "RED"}
 RISK_NAMES = {0: "SAFE", 1: "CAUTION", 2: "UNSAFE"}
 ALERT_COOLDOWN_SEC = 60
+WEATHER_CACHE_TTL_SEC = 900  # 15 min cache
 
 app = FastAPI(
     title="JCSTI Cloud ML API",
-    description="Scalable Multi-Device Geofencing + NLP + 12-Feature Risk ML + Schedule + FCM",
-    version="2.0.0",
+    description="Scalable Multi-Device Geofencing + Calibrated HistGradientBoosting + IsolationForest + Open-Meteo + FCM",
+    version="3.0.0",
 )
 api_router = APIRouter()
 
@@ -56,6 +58,7 @@ app.add_middleware(
 
 nlp_model = joblib.load(NLP_MODEL_PATH)
 risk_model = joblib.load(RISK_MODEL_PATH)
+anomaly_model = joblib.load(ANOMALY_MODEL_PATH) if os.path.isfile(ANOMALY_MODEL_PATH) else None
 firebase = FirebaseService(local_store_path=os.path.join(DATA_DIR, "local_store.json"))
 zone_index = ZoneIndex()
 
@@ -64,6 +67,20 @@ device_state: Dict[str, Dict] = {}
 device_schedules: Dict[str, List[Dict]] = {}
 request_logs: collections.deque = collections.deque(maxlen=60)
 geocode_cache: Dict[str, str] = {}
+weather_cache: Dict[str, Dict] = {}
+
+
+def record_api_log(endpoint: str, device_id: str, req_summary: str, res_summary: str, start_ts: float) -> None:
+    ist_str = (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).strftime("%H:%M:%S")
+    latency_ms = round((time.time() - start_ts) * 1000.0, 1)
+    request_logs.appendleft({
+        "Time (IST)": ist_str,
+        "Endpoint": endpoint,
+        "Device": device_id or "Global",
+        "Incoming Request": req_summary,
+        "Outgoing Response": res_summary,
+        "Latency (ms)": latency_ms,
+    })
 
 
 def reverse_geocode_osm(lat: float, lng: float) -> Optional[str]:
@@ -73,8 +90,8 @@ def reverse_geocode_osm(lat: float, lng: float) -> Optional[str]:
         return geocode_cache[key]
     try:
         url = f"https://nominatim.openstreetmap.org/reverse?lat={lat}&lon={lng}&format=json&zoom=16"
-        req = urllib.request.Request(url, headers={"User-Agent": "JCSTI-CloudML/2.0"})
-        with urllib.request.urlopen(req, timeout=2.5) as resp:
+        req = urllib.request.Request(url, headers={"User-Agent": "JCSTI-CloudML/3.0"})
+        with urllib.request.urlopen(req, timeout=2.0) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             addr = data.get("address", {})
             parts = [
@@ -90,17 +107,44 @@ def reverse_geocode_osm(lat: float, lng: float) -> Optional[str]:
     return None
 
 
-def record_api_log(endpoint: str, device_id: str, req_summary: str, res_summary: str, start_ts: float) -> None:
-    ist_str = (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).strftime("%H:%M:%S")
-    latency_ms = round((time.time() - start_ts) * 1000.0, 1)
-    request_logs.appendleft({
-        "Time (IST)": ist_str,
-        "Endpoint": endpoint,
-        "Device": device_id or "Global",
-        "Incoming Request": req_summary,
-        "Outgoing Response": res_summary,
-        "Latency (ms)": latency_ms,
-    })
+def get_live_weather_context(lat: float, lng: float, ist_hour: int) -> Dict:
+    """
+    Fetch live is_day (exact seasonal sunrise/sunset) & precipitation/fog hazard
+    from free Open-Meteo API, cached for 15 minutes per ~5 km grid.
+    """
+    now = time.time()
+    key = f"{round(lat, 2)}_{round(lng, 2)}"
+    cached = weather_cache.get(key)
+    if cached and (now - cached["ts"]) < WEATHER_CACHE_TTL_SEC:
+        return cached["data"]
+
+    fallback_dark = 1 if (ist_hour >= 18 or ist_hour <= 5) else 0
+    default_ctx = {"is_dark": fallback_dark, "weather_hazard": 0.0, "weather_label": "Clear"}
+
+    try:
+        url = (
+            f"https://api.open-meteo.com/v1/forecast?latitude={lat:.4f}&longitude={lng:.4f}"
+            "&current=is_day,precipitation,weather_code&timezone=Asia%2FKolkata"
+        )
+        req = urllib.request.Request(url, headers={"User-Agent": "JCSTI-CloudML/3.0"})
+        with urllib.request.urlopen(req, timeout=2.0) as resp:
+            cur = json.loads(resp.read().decode("utf-8")).get("current", {})
+            is_day = int(cur.get("is_day", 0 if fallback_dark else 1))
+            precip = float(cur.get("precipitation", 0.0))
+            wcode = int(cur.get("weather_code", 0))
+
+            if precip >= 4.0 or wcode >= 80:
+                hazard, wlabel = 0.85, "Heavy Rain/Storm"
+            elif precip > 0.2 or wcode in (45, 48, 51, 53, 55, 61, 63):
+                hazard, wlabel = 0.40, "Rain/Fog"
+            else:
+                hazard, wlabel = 0.0, "Clear"
+
+            ctx = {"is_dark": 1 - is_day, "weather_hazard": hazard, "weather_label": wlabel}
+            weather_cache[key] = {"ts": now, "data": ctx}
+            return ctx
+    except Exception:
+        return default_ctx
 
 
 def load_all_zones() -> None:
@@ -183,7 +227,7 @@ def check_device_schedule(device_id: str, lat: float, lng: float, hour: int) -> 
 def health():
     return {
         "status": "ok",
-        "service": "JCSTI Cloud ML v2",
+        "service": "JCSTI Cloud ML v3 (671 Zones + HGB + IsolationForest)",
         "zones_loaded": len(zone_index.list_zones()),
         "active_devices": len(device_state),
         "schedules_configured": sum(len(v) for v in device_schedules.values()),
@@ -241,6 +285,7 @@ def create_zone(payload: ZoneCreateIn):
         "label": final_label,
         "zone": ZONE_NAMES[final_label],
         "area_category": payload.area_category,
+        "nearby_pois_500m": 3 if final_label == 0 else (2 if final_label == 1 else 0),
         "crowd_day": 0.8 if final_label == 0 else (0.5 if final_label == 1 else 0.2),
         "crowd_night": 0.5 if final_label == 0 else (0.2 if final_label == 1 else 0.05),
         "traffic_level": 1,
@@ -274,16 +319,43 @@ def receive_telemetry(payload: TelemetryIn):
     t0 = time.time()
     now = time.time()
     state = device_state.setdefault(payload.device_id, {
+        "last_lat": payload.lat,
+        "last_lng": payload.lng,
+        "last_ts": now,
+        "dwell_anchor_lat": payload.lat,
+        "dwell_anchor_lng": payload.lng,
+        "dwell_start_ts": now,
+        "ema_risk": None,
+        "unsafe_streak": 0,
         "last_status": "SAFE",
         "last_alert_ts": 0.0,
         "latest": None,
     })
 
+    # 1. Per-device speed & dwell-time tracking
+    dt = max(1.0, now - state["last_ts"])
+    moved_m = haversine_m(state["last_lat"], state["last_lng"], payload.lat, payload.lng)
+    speed_kmh = ((moved_m / dt) * 3.6) if (dt >= 2.0 and moved_m >= 15.0) else 0.0
+    speed_kmh = min(speed_kmh, 120.0)
+
+    anchor_dist = haversine_m(state["dwell_anchor_lat"], state["dwell_anchor_lng"], payload.lat, payload.lng)
+    if anchor_dist <= 25.0:
+        dwell_sec = min(now - state["dwell_start_ts"], 3600.0)
+    else:
+        state["dwell_anchor_lat"] = payload.lat
+        state["dwell_anchor_lng"] = payload.lng
+        state["dwell_start_ts"] = now
+        dwell_sec = 0.0
+
+    # 2. Time + Live Open-Meteo Sunset & Weather Context
     ist_now = datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)
     ist_hour = payload.simulate_hour if payload.simulate_hour is not None else ist_now.hour
-    is_night = 1 if (ist_hour >= 20 or ist_hour <= 5) else 0
+    weather_ctx = get_live_weather_context(payload.lat, payload.lng, ist_hour)
+    is_dark = (1 if (ist_hour >= 18 or ist_hour <= 5) else 0) if payload.simulate_hour is not None else weather_ctx["is_dark"]
+    weather_hazard = weather_ctx["weather_hazard"]
+    weather_label = weather_ctx["weather_label"]
 
-    # 1. Spatial BallTree Geofence + KNN Spatial Inference (<2ms)
+    # 3. Spatial BallTree Geofence + KNN Spatial Inference (<2ms)
     geo = zone_index.query(payload.lat, payload.lng, payload.device_id)
     match_type = geo["match_type"]
     matched_zone = geo["matched_zone"]
@@ -291,49 +363,82 @@ def receive_telemetry(payload: TelemetryIn):
     matched_dist = geo.get("matched_distance_m")
     nearby_cands = geo.get("nearby_candidates", [])
 
-    # 2. Extract Area Environment Features
+    # 4. Extract Area Environment Features (Real OSM POI Density + Category Profile)
     if matched_zone:
         area_cat = matched_zone.get("area_category", "residential")
-        crowd_score = float(matched_zone.get("crowd_night", 0.25) if is_night else matched_zone.get("crowd_day", 0.55))
+        pois_500m = int(matched_zone.get("nearby_pois_500m", 2))
+        crowd_score = float(matched_zone.get("crowd_night", 0.25) if is_dark else matched_zone.get("crowd_day", 0.55))
         traffic_level = int(matched_zone.get("traffic_level", 1))
         lighting_score = float(matched_zone.get("lighting_score", 0.65))
         cctv = int(matched_zone.get("cctv_available", 0))
     else:
         area_cat = "outside"
-        crowd_score = 0.15 if is_night else 0.40
+        pois_500m = 0
+        crowd_score = 0.15 if is_dark else 0.40
         traffic_level = 1
-        lighting_score = 0.30 if is_night else 0.60
+        lighting_score = 0.30 if is_dark else 0.60
         cctv = 0
 
-    time_area_mismatch = 1 if (is_night and area_cat in ("park", "water_edge", "forest")) else 0
+    time_area_mismatch = 1 if (is_dark and area_cat in ("park", "water_edge", "forest")) else 0
 
-    # 3. Per-Device Schedule Check
+    # 5. Per-Device Schedule Check
     sched = check_device_schedule(payload.device_id, payload.lat, payload.lng, ist_hour)
 
-    # 4. 12-Feature Context + Schedule Risk ML Prediction
+    # 6. 16-Feature Calibrated Risk ML Prediction (HistGradientBoosting)
     features = np.array([[
         geo["dist_to_safety_m"],
         geo["dist_to_red_m"],
+        pois_500m,
         matched_label,
         crowd_score,
         traffic_level,
         lighting_score,
         cctv,
         ist_hour,
-        is_night,
+        is_dark,
+        weather_hazard,
         time_area_mismatch,
         sched["mismatch"],
         sched["dist_m"],
+        speed_kmh,
+        dwell_sec,
     ]], dtype=np.float32)
 
     risk_probs = risk_model.predict_proba(features)[0]
     risk_class = int(np.argmax(risk_probs))
-    risk_score = float(risk_probs[2])
+    raw_risk = float(risk_probs[2])
+
+    # 7. Unsupervised IsolationForest Movement/Context Anomaly Check
+    anomaly_detected = False
+    if anomaly_model is not None and (speed_kmh > 0.0 or dwell_sec > 30.0):
+        anom_feats = np.array([[
+            speed_kmh, dwell_sec, geo["dist_to_safety_m"],
+            geo["dist_to_red_m"], is_dark, crowd_score,
+        ]], dtype=np.float32)
+        if int(anomaly_model.predict(anom_feats)[0]) == -1:
+            anomaly_detected = True
 
     # Hard safety overrides: Red Zone, Park-at-Night, or Fall -> UNSAFE
     if matched_label == 2 or time_area_mismatch == 1 or payload.fall_flag == 1:
         risk_class = 2
-        risk_score = max(risk_score, 0.92)
+        raw_risk = max(raw_risk, 0.92)
+
+    # 8. Temporal EMA Smoothing (prevents border GPS flicker)
+    prev_ema = state["ema_risk"]
+    if payload.fall_flag == 1 or prev_ema is None:
+        smoothed_risk = raw_risk
+    else:
+        smoothed_risk = 0.65 * raw_risk + 0.35 * prev_ema
+    state["ema_risk"] = smoothed_risk
+
+    if risk_class == 2 and matched_label != 2 and time_area_mismatch == 0 and payload.fall_flag == 0:
+        state["unsafe_streak"] += 1
+        if state["unsafe_streak"] < 2 and state["last_status"] == "SAFE":
+            risk_class = 1  # Require 2 consecutive readings before jumping SAFE -> UNSAFE on border
+    elif risk_class == 2:
+        state["unsafe_streak"] += 1
+    else:
+        state["unsafe_streak"] = 0
 
     final_status = RISK_NAMES[risk_class]
     zone_label = ZONE_NAMES.get(matched_label, "OUTSIDE_ZONES")
@@ -346,13 +451,13 @@ def receive_telemetry(payload: TelemetryIn):
         osm_addr = reverse_geocode_osm(payload.lat, payload.lng)
         area_name = osm_addr or "Unmapped Area"
 
-    # Build human-readable Explainable AI reasons ("Why this zone & risk?")
+    # 9. Explainable AI Reasons
     reasons: List[str] = []
     if match_type == "EXACT_ZONE" and matched_zone:
         reasons.append(
             f"Inside {matched_zone['name']} ({int(matched_dist or 0)}m from center, radius {int(matched_zone['radius_m'])}m)"
         )
-        reasons.append(f"Area reason: {matched_zone.get('description', area_cat)}")
+        reasons.append(f"Area profile: {matched_zone.get('description', area_cat)} (nearby POIs: {pois_500m})")
     elif match_type == "NEARBY_INFERRED" and nearby_cands:
         cand_str = ", ".join(
             f"{c['name']} ({int(c['distance_m'])}m, {ZONE_NAMES.get(c['label'], '?')})"
@@ -362,13 +467,13 @@ def receive_telemetry(payload: TelemetryIn):
     else:
         reasons.append(f"Outside saved Ranchi zones (>1.5 km from pins); nearest safety hub is {int(geo['dist_to_safety_m'])}m away")
 
-    if time_area_mismatch == 1:
-        reasons.append(f"Nighttime risk ({ist_hour:02d}:00 IST) in {area_cat} area: low crowd ({crowd_score:.2f}), low light ({lighting_score:.2f})")
-    elif is_night:
-        reasons.append(f"Nighttime ({ist_hour:02d}:00 IST): crowd={crowd_score:.2f}, lighting={lighting_score:.2f}")
-    else:
-        reasons.append(f"Daytime ({ist_hour:02d}:00 IST): crowd={crowd_score:.2f}, lighting={lighting_score:.2f}, CCTV={'Yes' if cctv else 'No'}")
+    day_str = "Dark/Night" if is_dark else "Daylight"
+    reasons.append(f"{day_str} ({ist_hour:02d}:00 IST) | Weather: {weather_label} | Crowd={crowd_score:.2f}, Light={lighting_score:.2f}")
 
+    if speed_kmh > 0 or dwell_sec > 30:
+        reasons.append(f"Movement: speed={speed_kmh:.1f} km/h, dwell={int(dwell_sec)}s")
+    if anomaly_detected:
+        reasons.append("Anomaly ML (IsolationForest): Unusual speed/dwell pattern in this area")
     if sched["active"]:
         if sched["mismatch"] == 1:
             reasons.append(f"Schedule mismatch: expected at {sched['expected_place']} ({int(sched['dist_m'])}m away)")
@@ -379,7 +484,7 @@ def receive_telemetry(payload: TelemetryIn):
 
     zone_reason = reasons[0]
 
-    # 5. Debounced FCM Push Alert
+    # 10. Debounced FCM Push Alert
     alert_triggered = False
     should_alert = (final_status == "UNSAFE") and (
         state["last_status"] != "UNSAFE" or (now - state["last_alert_ts"]) >= ALERT_COOLDOWN_SEC
@@ -405,7 +510,7 @@ def receive_telemetry(payload: TelemetryIn):
                 "area": area_name,
                 "lat": payload.lat,
                 "lng": payload.lng,
-                "risk_score": round(risk_score, 3),
+                "risk_score": round(smoothed_risk, 3),
             },
         )
         state["last_alert_ts"] = now
@@ -422,6 +527,11 @@ def receive_telemetry(payload: TelemetryIn):
         "area_category": area_cat,
         "zone_reason": zone_reason,
         "risk_reasons": reasons,
+        "weather": weather_label,
+        "is_dark": bool(is_dark),
+        "speed_kmh": round(speed_kmh, 1),
+        "dwell_sec": int(dwell_sec),
+        "anomaly_detected": anomaly_detected,
         "crowd_score": round(crowd_score, 2),
         "lighting_score": round(lighting_score, 2),
         "schedule_mismatch": bool(sched["mismatch"]),
@@ -429,13 +539,16 @@ def receive_telemetry(payload: TelemetryIn):
         "nearest_green": geo.get("nearest_green"),
         "nearest_yellow": geo.get("nearest_yellow"),
         "nearest_red": geo.get("nearest_red"),
-        "risk_score": round(risk_score, 3),
+        "risk_score": round(smoothed_risk, 3),
         "gsr": payload.gsr,
         "activity": payload.activity or ("Falling" if payload.fall_flag else "Monitoring"),
         "alert_triggered": alert_triggered,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
+    state["last_lat"] = payload.lat
+    state["last_lng"] = payload.lng
+    state["last_ts"] = now
     state["last_status"] = final_status
     state["latest"] = record
     firebase.log_telemetry(payload.device_id, record)
@@ -448,19 +561,24 @@ def receive_telemetry(payload: TelemetryIn):
         "area_category": area_cat,
         "zone_reason": zone_reason,
         "risk_reasons": reasons,
+        "weather": weather_label,
+        "is_dark": bool(is_dark),
+        "speed_kmh": round(speed_kmh, 1),
+        "dwell_sec": int(dwell_sec),
+        "anomaly_detected": anomaly_detected,
         "schedule_mismatch": bool(sched["mismatch"]),
         "expected_place": sched["expected_place"],
         "nearest_green": geo.get("nearest_green"),
         "nearest_yellow": geo.get("nearest_yellow"),
         "nearest_red": geo.get("nearest_red"),
-        "risk_score": round(risk_score, 3),
+        "risk_score": round(smoothed_risk, 3),
         "buzzer": 1 if final_status == "UNSAFE" else 0,
     }
     record_api_log(
         "POST /telemetry",
         payload.device_id,
-        f"({payload.lat:.5f}, {payload.lng:.5f}) gsr={payload.gsr} fall={payload.fall_flag}",
-        f"{final_status} | {zone_label} | {area_name} | risk={round(risk_score, 3)}",
+        f"({payload.lat:.5f}, {payload.lng:.5f}) spd={speed_kmh:.1f}",
+        f"{final_status} | {zone_label} | {area_name} | risk={round(smoothed_risk, 3)}",
         t0,
     )
     return res_out

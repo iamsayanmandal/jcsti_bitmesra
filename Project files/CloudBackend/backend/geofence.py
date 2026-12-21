@@ -44,6 +44,7 @@ class ZoneIndex:
                     "radius_m": float(row["radius_m"]),
                     "label": int(row["zone_id"]),
                     "area_category": row.get("area_category", "residential"),
+                    "nearby_pois_500m": int(float(row.get("nearby_pois_500m", 2))),
                     "crowd_day": float(row.get("crowd_day", 0.55)),
                     "crowd_night": float(row.get("crowd_night", 0.25)),
                     "traffic_level": int(float(row.get("traffic_level", 1))),
