@@ -325,11 +325,24 @@ class MainActivity : AppCompatActivity() {
 
                 val status = json.optString("status", "UNKNOWN")
                 val zone = json.optString("zone", "UNKNOWN")
+                val matchType = json.optString("match_type", "")
                 val area = json.optString("area", "Unknown")
                 val category = json.optString("area_category", "")
                 val risk = json.optDouble("risk_score", 0.0)
                 val buzzer = json.optInt("buzzer", 0)
                 val schedMismatch = json.optBoolean("schedule_mismatch", false)
+
+                val reasonsArr = json.optJSONArray("risk_reasons")
+                val reasonsSb = StringBuilder()
+                if (reasonsArr != null && reasonsArr.length() > 0) {
+                    reasonsSb.append("\n\nWhy this Zone/Status:")
+                    for (i in 0 until reasonsArr.length()) {
+                        reasonsSb.append("\n• ").append(reasonsArr.getString(i))
+                    }
+                } else {
+                    val zr = json.optString("zone_reason", "")
+                    if (zr.isNotEmpty()) reasonsSb.append("\n\nWhy: ").append(zr)
+                }
 
                 fun fmtZone(key: String, label: String): String {
                     val obj = json.optJSONObject(key) ?: return ""
@@ -340,18 +353,14 @@ class MainActivity : AppCompatActivity() {
                     return "\n$label: $name ($distStr)"
                 }
 
-                val nearbyInfo = if (zone == "OUTSIDE_ZONES" || area == "Unmapped Area") {
-                    "\n--- Nearby Registered Zones ---" +
-                        fmtZone("nearest_green", "Nearest Green") +
-                        fmtZone("nearest_yellow", "Nearest Yellow")
-                } else {
+                val nearbyInfo = "\n\n--- Nearby Zones ---" +
                     fmtZone("nearest_green", "Nearest Green") +
-                        fmtZone("nearest_yellow", "Nearest Yellow")
-                }
+                    fmtZone("nearest_yellow", "Nearest Yellow")
 
                 runOnUiThread {
+                    val modeTag = if (matchType.isNotEmpty()) " [$matchType]" else ""
                     val details =
-                        "Area: $area ($category)\nRisk Score: $risk\nSchedule Mismatch: $schedMismatch\nBuzzer: ${if (buzzer == 1) "ON" else "OFF"}$nearbyInfo"
+                        "Area: $area ($category)$modeTag\nRisk Score: $risk\nSchedule Mismatch: $schedMismatch\nBuzzer: ${if (buzzer == 1) "ON" else "OFF"}$reasonsSb$nearbyInfo"
                     when (status) {
                         "UNSAFE" -> setCardState("#FEE2E2", "#B91C1C", "CONNECTED | $status ($zone)", details)
                         "CAUTION" -> setCardState("#FEF3C7", "#B45309", "CONNECTED | $status ($zone)", details)

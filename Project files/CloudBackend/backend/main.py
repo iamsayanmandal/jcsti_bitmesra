@@ -4,9 +4,11 @@ Designed for 10+ concurrent ESP32-S3 / Android devices and Hugging Face Spaces d
 """
 
 import collections
+import json
 import math
 import os
 import time
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional
 
@@ -61,6 +63,31 @@ zone_index = ZoneIndex()
 device_state: Dict[str, Dict] = {}
 device_schedules: Dict[str, List[Dict]] = {}
 request_logs: collections.deque = collections.deque(maxlen=60)
+geocode_cache: Dict[str, str] = {}
+
+
+def reverse_geocode_osm(lat: float, lng: float) -> Optional[str]:
+    """Cached free OSM Nominatim reverse geocoding (110m grid cache)."""
+    key = f"{round(lat, 3)}_{round(lng, 3)}"
+    if key in geocode_cache:
+        return geocode_cache[key]
+    try:
+        url = f"https://nominatim.openstreetmap.org/reverse?lat={lat}&lon={lng}&format=json&zoom=16"
+        req = urllib.request.Request(url, headers={"User-Agent": "JCSTI-CloudML/2.0"})
+        with urllib.request.urlopen(req, timeout=2.5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            addr = data.get("address", {})
+            parts = [
+                addr.get("road") or addr.get("neighbourhood") or addr.get("suburb"),
+                addr.get("city_district") or addr.get("city") or addr.get("town"),
+            ]
+            label = ", ".join(p for p in parts if p) or data.get("display_name", "").split(",")[0]
+            if label:
+                geocode_cache[key] = label
+                return label
+    except Exception:
+        pass
+    return None
 
 
 def record_api_log(endpoint: str, device_id: str, req_summary: str, res_summary: str, start_ts: float) -> None:
@@ -256,10 +283,13 @@ def receive_telemetry(payload: TelemetryIn):
     ist_hour = payload.simulate_hour if payload.simulate_hour is not None else ist_now.hour
     is_night = 1 if (ist_hour >= 20 or ist_hour <= 5) else 0
 
-    # 1. Spatial BallTree Geofence Lookup (<2ms)
+    # 1. Spatial BallTree Geofence + KNN Spatial Inference (<2ms)
     geo = zone_index.query(payload.lat, payload.lng, payload.device_id)
+    match_type = geo["match_type"]
     matched_zone = geo["matched_zone"]
     matched_label = geo["matched_label"]
+    matched_dist = geo.get("matched_distance_m")
+    nearby_cands = geo.get("nearby_candidates", [])
 
     # 2. Extract Area Environment Features
     if matched_zone:
@@ -307,7 +337,47 @@ def receive_telemetry(payload: TelemetryIn):
 
     final_status = RISK_NAMES[risk_class]
     zone_label = ZONE_NAMES.get(matched_label, "OUTSIDE_ZONES")
-    area_name = matched_zone["name"] if matched_zone else "Unmapped Area"
+
+    if match_type == "EXACT_ZONE" and matched_zone:
+        area_name = matched_zone["name"]
+    elif match_type == "NEARBY_INFERRED" and matched_zone:
+        area_name = f"Near {matched_zone['name']} ({int(matched_dist or 0)}m)"
+    else:
+        osm_addr = reverse_geocode_osm(payload.lat, payload.lng)
+        area_name = osm_addr or "Unmapped Area"
+
+    # Build human-readable Explainable AI reasons ("Why this zone & risk?")
+    reasons: List[str] = []
+    if match_type == "EXACT_ZONE" and matched_zone:
+        reasons.append(
+            f"Inside {matched_zone['name']} ({int(matched_dist or 0)}m from center, radius {int(matched_zone['radius_m'])}m)"
+        )
+        reasons.append(f"Area reason: {matched_zone.get('description', area_cat)}")
+    elif match_type == "NEARBY_INFERRED" and nearby_cands:
+        cand_str = ", ".join(
+            f"{c['name']} ({int(c['distance_m'])}m, {ZONE_NAMES.get(c['label'], '?')})"
+            for c in nearby_cands
+        )
+        reasons.append(f"Inferred {zone_label} from nearby zones: {cand_str}")
+    else:
+        reasons.append(f"Outside saved Ranchi zones (>1.5 km from pins); nearest safety hub is {int(geo['dist_to_safety_m'])}m away")
+
+    if time_area_mismatch == 1:
+        reasons.append(f"Nighttime risk ({ist_hour:02d}:00 IST) in {area_cat} area: low crowd ({crowd_score:.2f}), low light ({lighting_score:.2f})")
+    elif is_night:
+        reasons.append(f"Nighttime ({ist_hour:02d}:00 IST): crowd={crowd_score:.2f}, lighting={lighting_score:.2f}")
+    else:
+        reasons.append(f"Daytime ({ist_hour:02d}:00 IST): crowd={crowd_score:.2f}, lighting={lighting_score:.2f}, CCTV={'Yes' if cctv else 'No'}")
+
+    if sched["active"]:
+        if sched["mismatch"] == 1:
+            reasons.append(f"Schedule mismatch: expected at {sched['expected_place']} ({int(sched['dist_m'])}m away)")
+        else:
+            reasons.append(f"On schedule at {sched['expected_place']}")
+    if payload.fall_flag == 1:
+        reasons.append("Fall detected by motion sensor")
+
+    zone_reason = reasons[0]
 
     # 5. Debounced FCM Push Alert
     alert_triggered = False
@@ -347,8 +417,11 @@ def receive_telemetry(payload: TelemetryIn):
         "lng": payload.lng,
         "status": final_status,
         "zone": zone_label,
+        "match_type": match_type,
         "area": area_name,
         "area_category": area_cat,
+        "zone_reason": zone_reason,
+        "risk_reasons": reasons,
         "crowd_score": round(crowd_score, 2),
         "lighting_score": round(lighting_score, 2),
         "schedule_mismatch": bool(sched["mismatch"]),
@@ -370,8 +443,11 @@ def receive_telemetry(payload: TelemetryIn):
     res_out = {
         "status": final_status,
         "zone": zone_label,
+        "match_type": match_type,
         "area": area_name,
         "area_category": area_cat,
+        "zone_reason": zone_reason,
+        "risk_reasons": reasons,
         "schedule_mismatch": bool(sched["mismatch"]),
         "expected_place": sched["expected_place"],
         "nearest_green": geo.get("nearest_green"),

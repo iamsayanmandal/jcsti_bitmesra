@@ -1,8 +1,10 @@
 """
 Fast Spatial Geofencing Engine using scikit-learn BallTree (Haversine metric).
-Supports thousands of zones with O(log N) lookup (<2 ms), prioritizes
-Parent/Device-specific custom zones over global city zones, and returns
-nearest Green, Yellow, and Red zones when outside registered areas.
+Features:
+  1. Exact radius match (prioritizes Parent custom zones over global city zones)
+  2. KNN Distance-Weighted Spatial Inference (within 1500m) so locations
+     between pins don't blindly show OUTSIDE_ZONES
+  3. Nearest Green, Yellow, and Red zones for navigation & risk features
 """
 
 import csv
@@ -13,6 +15,7 @@ import numpy as np
 from sklearn.neighbors import BallTree
 
 EARTH_RADIUS_M = 6371000.0
+INFERENCE_MAX_DIST_M = 1500.0
 
 
 class ZoneIndex:
@@ -119,23 +122,25 @@ class ZoneIndex:
 
     def query(self, lat: float, lng: float, device_id: str) -> Dict:
         """
-        Return matched zone (prioritizing device-specific parent zones),
-        plus nearest Green, Yellow, and Red zones.
+        Return exact match if inside radius, else KNN distance-weighted
+        spatial zone inference (within 1500m), plus nearest Green/Yellow/Red.
         """
         with self._lock:
             if not self._zones or self._all_tree is None:
                 return {
+                    "match_type": "OUTSIDE_ZONES",
                     "matched_zone": None,
                     "matched_label": -1,
+                    "matched_distance_m": None,
                     "dist_to_safety_m": 5000.0,
                     "dist_to_red_m": 5000.0,
                     "nearest_green": None,
                     "nearest_yellow": None,
                     "nearest_red": None,
+                    "nearby_candidates": [],
                 }
 
             point = np.radians([[lat, lng]])
-
             nearest_green = self._nearest_from_tree(self._safety_tree, self._safety_indices, point, device_id)
             nearest_yellow = self._nearest_from_tree(self._yellow_tree, self._yellow_indices, point, device_id)
             nearest_red = self._nearest_from_tree(self._red_tree, self._red_indices, point, device_id)
@@ -143,11 +148,12 @@ class ZoneIndex:
             dist_safety = nearest_green["distance_m"] if nearest_green else 5000.0
             dist_red = nearest_red["distance_m"] if nearest_red else 5000.0
 
-            k = min(10, len(self._zones))
+            k = min(15, len(self._zones))
             dists_rad, idxs = self._all_tree.query(point, k=k)
 
             parent_match: Optional[Tuple[float, Dict]] = None
             global_match: Optional[Tuple[float, Dict]] = None
+            nearby_candidates: List[Tuple[float, Dict]] = []
 
             for d_r, idx in zip(dists_rad[0], idxs[0]):
                 z = self._zones[int(idx)]
@@ -155,6 +161,9 @@ class ZoneIndex:
                 if z_dev is not None and z_dev != device_id:
                     continue
                 dist_m = float(d_r * EARTH_RADIUS_M)
+                if len(nearby_candidates) < 5 and dist_m <= INFERENCE_MAX_DIST_M:
+                    nearby_candidates.append((dist_m, z))
+
                 if dist_m <= z["radius_m"]:
                     if z_dev == device_id:
                         if parent_match is None or dist_m < parent_match[0]:
@@ -165,6 +174,7 @@ class ZoneIndex:
             chosen = parent_match or global_match
             if chosen:
                 return {
+                    "match_type": "EXACT_ZONE",
                     "matched_zone": chosen[1],
                     "matched_label": int(chosen[1]["label"]),
                     "matched_distance_m": round(chosen[0], 1),
@@ -173,9 +183,38 @@ class ZoneIndex:
                     "nearest_green": nearest_green,
                     "nearest_yellow": nearest_yellow,
                     "nearest_red": nearest_red,
+                    "nearby_candidates": [
+                        {"name": z["name"], "distance_m": round(d, 1), "label": int(z["label"])}
+                        for d, z in nearby_candidates[:3]
+                    ],
+                }
+
+            # Fallback: KNN Inverse-Distance Weighted Zone Inference within 1500m
+            if nearby_candidates:
+                weights = {0: 0.0, 1: 0.0, 2: 0.0}
+                for d_m, z in nearby_candidates:
+                    w = 1.0 / (d_m + 100.0)
+                    weights[int(z["label"])] += w
+                inferred_label = max(weights, key=weights.get)
+                closest_dist, closest_zone = nearby_candidates[0]
+                return {
+                    "match_type": "NEARBY_INFERRED",
+                    "matched_zone": closest_zone,
+                    "matched_label": inferred_label,
+                    "matched_distance_m": round(closest_dist, 1),
+                    "dist_to_safety_m": round(dist_safety, 1),
+                    "dist_to_red_m": round(dist_red, 1),
+                    "nearest_green": nearest_green,
+                    "nearest_yellow": nearest_yellow,
+                    "nearest_red": nearest_red,
+                    "nearby_candidates": [
+                        {"name": z["name"], "distance_m": round(d, 1), "label": int(z["label"])}
+                        for d, z in nearby_candidates[:3]
+                    ],
                 }
 
             return {
+                "match_type": "OUTSIDE_ZONES",
                 "matched_zone": None,
                 "matched_label": -1,
                 "matched_distance_m": None,
@@ -184,4 +223,5 @@ class ZoneIndex:
                 "nearest_green": nearest_green,
                 "nearest_yellow": nearest_yellow,
                 "nearest_red": nearest_red,
+                "nearby_candidates": [],
             }

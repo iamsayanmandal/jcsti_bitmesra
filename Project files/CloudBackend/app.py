@@ -60,6 +60,11 @@ def format_status_html(res: dict) -> str:
         if parts:
             nearby_line = "<div style='color:#1E293B; font-size:13px; margin-top:6px; padding-top:6px; border-top:1px solid rgba(0,0,0,0.1);'>" + " &nbsp;|&nbsp; ".join(parts) + "</div>"
 
+    reasons_html = ""
+    if res.get("risk_reasons"):
+        items = "".join(f"<li>{r}</li>" for r in res["risk_reasons"])
+        reasons_html = f"<div style='color:#1E293B; font-size:13px; margin-top:6px;'><b>Why this Zone &amp; Status:</b><ul style='margin:4px 0 0 18px; padding:0;'>{items}</ul></div>"
+
     return f"""
     <div style="background:{bg}; border:2px solid {border}; border-radius:12px; padding:16px; font-family:sans-serif;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -69,8 +74,9 @@ def format_status_html(res: dict) -> str:
         <span style="color:#334155; font-size:13px;"><b>Risk Score:</b> {res['risk_score']} | <b>Buzzer:</b> {'ON (1)' if res['buzzer'] else 'OFF (0)'}</span>
       </div>
       <div style="color:#0F172A; font-size:16px; font-weight:bold;">Area: {res['area']} ({res.get('area_category', 'area')})</div>
-      <div style="color:#334155; font-size:14px; margin-top:4px;"><b>Zone Classification:</b> {res['zone']}</div>
+      <div style="color:#334155; font-size:14px; margin-top:4px;"><b>Zone:</b> {res['zone']} ({res.get('match_type', 'EXACT_ZONE')})</div>
       {sched_line}
+      {reasons_html}
       {nearby_line}
     </div>
     """
