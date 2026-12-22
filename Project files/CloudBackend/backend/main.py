@@ -18,6 +18,7 @@ from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from backend.campus_engine import CampusEngine
 from backend.firebase_service import FirebaseService
 from backend.geofence import ZoneIndex
 
@@ -36,6 +37,9 @@ if not os.path.isfile(RANCHI_CSV):
 NLP_MODEL_PATH = os.path.join(ML_DIR, "cloud_nlp_pipeline.pkl")
 RISK_MODEL_PATH = os.path.join(ML_DIR, "risk_rf_model.pkl")
 ANOMALY_MODEL_PATH = os.path.join(ML_DIR, "anomaly_iforest.pkl")
+CAMPUS_MASTER_CSV = os.path.join(DATA_DIR, "bit_mesra_master_features.csv")
+CAMPUS_POLYGONS_GEOJSON = os.path.join(DATA_DIR, "bit_mesra_polygons.geojson")
+CAMPUS_MODEL_PATH = os.path.join(ML_DIR, "bit_mesra_campus_model.pkl")
 
 ZONE_NAMES = {0: "GREEN", 1: "YELLOW", 2: "RED"}
 RISK_NAMES = {0: "SAFE", 1: "CAUTION", 2: "UNSAFE"}
@@ -61,6 +65,7 @@ risk_model = joblib.load(RISK_MODEL_PATH)
 anomaly_model = joblib.load(ANOMALY_MODEL_PATH) if os.path.isfile(ANOMALY_MODEL_PATH) else None
 firebase = FirebaseService(local_store_path=os.path.join(DATA_DIR, "local_store.json"))
 zone_index = ZoneIndex()
+campus_engine = CampusEngine(CAMPUS_MASTER_CSV, CAMPUS_POLYGONS_GEOJSON, CAMPUS_MODEL_PATH)
 
 # Per-device isolated runtime state & per-device schedules
 device_state: Dict[str, Dict] = {}
@@ -227,8 +232,9 @@ def check_device_schedule(device_id: str, lat: float, lng: float, hour: int) -> 
 def health():
     return {
         "status": "ok",
-        "service": "JCSTI Cloud ML v3 (671 Zones + HGB + IsolationForest)",
+        "service": "JCSTI Cloud ML v3.1 (671 Ranchi + 138 BIT Mesra Micro-Zones)",
         "zones_loaded": len(zone_index.list_zones()),
+        "campus_zones_loaded": len(campus_engine.rows) if campus_engine.enabled else 0,
         "active_devices": len(device_state),
         "schedules_configured": sum(len(v) for v in device_schedules.values()),
         "firebase_connected": firebase.enabled,
@@ -350,6 +356,7 @@ def receive_telemetry(payload: TelemetryIn):
     # 2. Time + Live Open-Meteo Sunset & Weather Context
     ist_now = datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)
     ist_hour = payload.simulate_hour if payload.simulate_hour is not None else ist_now.hour
+    is_weekend = 1 if ist_now.weekday() >= 5 else 0
     weather_ctx = get_live_weather_context(payload.lat, payload.lng, ist_hour)
     is_dark = (1 if (ist_hour >= 18 or ist_hour <= 5) else 0) if payload.simulate_hour is not None else weather_ctx["is_dark"]
     weather_hazard = weather_ctx["weather_hazard"]
@@ -363,65 +370,136 @@ def receive_telemetry(payload: TelemetryIn):
     matched_dist = geo.get("matched_distance_m")
     nearby_cands = geo.get("nearby_candidates", [])
 
-    # 4. Extract Area Environment Features (Real OSM POI Density + Category Profile)
-    if matched_zone:
-        area_cat = matched_zone.get("area_category", "residential")
-        pois_500m = int(matched_zone.get("nearby_pois_500m", 2))
-        crowd_score = float(matched_zone.get("crowd_night", 0.25) if is_dark else matched_zone.get("crowd_day", 0.55))
-        traffic_level = int(matched_zone.get("traffic_level", 1))
-        lighting_score = float(matched_zone.get("lighting_score", 0.65))
-        cctv = int(matched_zone.get("cctv_available", 0))
-    else:
-        area_cat = "outside"
-        pois_500m = 0
-        crowd_score = 0.15 if is_dark else 0.40
-        traffic_level = 1
-        lighting_score = 0.30 if is_dark else 0.60
-        cctv = 0
-
-    time_area_mismatch = 1 if (is_dark and area_cat in ("park", "water_edge", "forest")) else 0
-
-    # 5. Per-Device Schedule Check
+    # 4. Per-Device Schedule Check
     sched = check_device_schedule(payload.device_id, payload.lat, payload.lng, ist_hour)
 
-    # 6. 16-Feature Calibrated Risk ML Prediction (HistGradientBoosting)
-    features = np.array([[
-        geo["dist_to_safety_m"],
-        geo["dist_to_red_m"],
-        pois_500m,
-        matched_label,
-        crowd_score,
-        traffic_level,
-        lighting_score,
-        cctv,
-        ist_hour,
-        is_dark,
-        weather_hazard,
-        time_area_mismatch,
-        sched["mismatch"],
-        sched["dist_m"],
-        speed_kmh,
-        dwell_sec,
-    ]], dtype=np.float32)
+    # 5. BIT Mesra Micro-Zone Campus Mode (138 polygons/places/roads + 19-feature Campus ML)
+    use_campus = (
+        campus_engine.enabled
+        and CampusEngine.is_in_campus(payload.lat, payload.lng)
+        and not (matched_zone and matched_zone.get("device_id") == payload.device_id)
+    )
 
-    risk_probs = risk_model.predict_proba(features)[0]
-    risk_class = int(np.argmax(risk_probs))
-    raw_risk = float(risk_probs[2])
+    if use_campus:
+        campus_res = campus_engine.evaluate(payload.lat, payload.lng, ist_hour, is_weekend, is_dark, weather_label)
+        zone_label = campus_res["zone"]
+        matched_label = {"GREEN": 0, "YELLOW": 1, "RED": 2}[zone_label]
+        risk_class = {"SAFE": 0, "CAUTION": 1, "UNSAFE": 2}[campus_res["status"]]
+        raw_risk = campus_res["risk_score"]
+        match_type = campus_res["match_type"]
+        area_name = campus_res["area"]
+        area_cat = campus_res["area_category"]
+        crowd_score = campus_res["crowd_score"]
+        lighting_score = campus_res["lighting_score"]
+        reasons = list(campus_res["risk_reasons"])
+        nearest_green = campus_res["nearest_green"]
+        nearest_yellow = campus_res["nearest_yellow"]
+        nearest_red = campus_res["nearest_red"]
+        time_area_mismatch = 1 if (is_dark and matched_label == 2) else 0
 
-    # 7. Unsupervised IsolationForest Movement/Context Anomaly Check
-    anomaly_detected = False
-    if anomaly_model is not None and (speed_kmh > 0.0 or dwell_sec > 30.0):
-        anom_feats = np.array([[
-            speed_kmh, dwell_sec, geo["dist_to_safety_m"],
-            geo["dist_to_red_m"], is_dark, crowd_score,
+        anomaly_detected = False
+        if anomaly_model is not None and (speed_kmh > 0.0 or dwell_sec > 30.0):
+            anom_feats = np.array([[
+                speed_kmh, dwell_sec, geo["dist_to_safety_m"],
+                geo["dist_to_red_m"], is_dark, crowd_score,
+            ]], dtype=np.float32)
+            if int(anomaly_model.predict(anom_feats)[0]) == -1:
+                anomaly_detected = True
+
+        if sched["mismatch"] == 1:
+            risk_class = max(risk_class, 1)
+            raw_risk = max(raw_risk, 0.55)
+        if payload.fall_flag == 1:
+            risk_class = 2
+            raw_risk = max(raw_risk, 0.92)
+    else:
+        # 5b. Extract Ranchi Area Environment Features (Real OSM POI Density + Category Profile)
+        if matched_zone:
+            area_cat = matched_zone.get("area_category", "residential")
+            pois_500m = int(matched_zone.get("nearby_pois_500m", 2))
+            crowd_score = float(matched_zone.get("crowd_night", 0.25) if is_dark else matched_zone.get("crowd_day", 0.55))
+            traffic_level = int(matched_zone.get("traffic_level", 1))
+            lighting_score = float(matched_zone.get("lighting_score", 0.65))
+            cctv = int(matched_zone.get("cctv_available", 0))
+        else:
+            area_cat = "outside"
+            pois_500m = 0
+            crowd_score = 0.15 if is_dark else 0.40
+            traffic_level = 1
+            lighting_score = 0.30 if is_dark else 0.60
+            cctv = 0
+
+        time_area_mismatch = 1 if (is_dark and area_cat in ("park", "water_edge", "forest")) else 0
+
+        # 6. 16-Feature Calibrated Risk ML Prediction (HistGradientBoosting)
+        features = np.array([[
+            geo["dist_to_safety_m"],
+            geo["dist_to_red_m"],
+            pois_500m,
+            matched_label,
+            crowd_score,
+            traffic_level,
+            lighting_score,
+            cctv,
+            ist_hour,
+            is_dark,
+            weather_hazard,
+            time_area_mismatch,
+            sched["mismatch"],
+            sched["dist_m"],
+            speed_kmh,
+            dwell_sec,
         ]], dtype=np.float32)
-        if int(anomaly_model.predict(anom_feats)[0]) == -1:
-            anomaly_detected = True
 
-    # Hard safety overrides: Red Zone, Park-at-Night, or Fall -> UNSAFE
-    if matched_label == 2 or time_area_mismatch == 1 or payload.fall_flag == 1:
-        risk_class = 2
-        raw_risk = max(raw_risk, 0.92)
+        risk_probs = risk_model.predict_proba(features)[0]
+        risk_class = int(np.argmax(risk_probs))
+        raw_risk = float(risk_probs[2])
+
+        # 7. Unsupervised IsolationForest Movement/Context Anomaly Check
+        anomaly_detected = False
+        if anomaly_model is not None and (speed_kmh > 0.0 or dwell_sec > 30.0):
+            anom_feats = np.array([[
+                speed_kmh, dwell_sec, geo["dist_to_safety_m"],
+                geo["dist_to_red_m"], is_dark, crowd_score,
+            ]], dtype=np.float32)
+            if int(anomaly_model.predict(anom_feats)[0]) == -1:
+                anomaly_detected = True
+
+        # Hard safety overrides: Red Zone, Park-at-Night, or Fall -> UNSAFE
+        if matched_label == 2 or time_area_mismatch == 1 or payload.fall_flag == 1:
+            risk_class = 2
+            raw_risk = max(raw_risk, 0.92)
+
+        zone_label = ZONE_NAMES.get(matched_label, "OUTSIDE_ZONES")
+        nearest_green = geo.get("nearest_green")
+        nearest_yellow = geo.get("nearest_yellow")
+        nearest_red = geo.get("nearest_red")
+
+        if match_type == "EXACT_ZONE" and matched_zone:
+            area_name = matched_zone["name"]
+        elif match_type == "NEARBY_INFERRED" and matched_zone:
+            area_name = f"Near {matched_zone['name']} ({int(matched_dist or 0)}m)"
+        else:
+            osm_addr = reverse_geocode_osm(payload.lat, payload.lng)
+            area_name = osm_addr or "Unmapped Area"
+
+        reasons = []
+        if match_type == "EXACT_ZONE" and matched_zone:
+            reasons.append(
+                f"Inside {matched_zone['name']} ({int(matched_dist or 0)}m from center, radius {int(matched_zone['radius_m'])}m)"
+            )
+            reasons.append(f"Area profile: {matched_zone.get('description', area_cat)} (nearby POIs: {pois_500m})")
+        elif match_type == "NEARBY_INFERRED" and nearby_cands:
+            cand_str = ", ".join(
+                f"{c['name']} ({int(c['distance_m'])}m, {ZONE_NAMES.get(c['label'], '?')})"
+                for c in nearby_cands
+            )
+            reasons.append(f"Inferred {zone_label} from nearby zones: {cand_str}")
+        else:
+            reasons.append(f"Outside saved Ranchi zones (>1.5 km from pins); nearest safety hub is {int(geo['dist_to_safety_m'])}m away")
+
+        day_str = "Dark/Night" if is_dark else "Daylight"
+        reasons.append(f"{day_str} ({ist_hour:02d}:00 IST) | Weather: {weather_label} | Crowd={crowd_score:.2f}, Light={lighting_score:.2f}")
 
     # 8. Temporal EMA Smoothing (prevents border GPS flicker)
     prev_ema = state["ema_risk"]
@@ -441,35 +519,8 @@ def receive_telemetry(payload: TelemetryIn):
         state["unsafe_streak"] = 0
 
     final_status = RISK_NAMES[risk_class]
-    zone_label = ZONE_NAMES.get(matched_label, "OUTSIDE_ZONES")
 
-    if match_type == "EXACT_ZONE" and matched_zone:
-        area_name = matched_zone["name"]
-    elif match_type == "NEARBY_INFERRED" and matched_zone:
-        area_name = f"Near {matched_zone['name']} ({int(matched_dist or 0)}m)"
-    else:
-        osm_addr = reverse_geocode_osm(payload.lat, payload.lng)
-        area_name = osm_addr or "Unmapped Area"
-
-    # 9. Explainable AI Reasons
-    reasons: List[str] = []
-    if match_type == "EXACT_ZONE" and matched_zone:
-        reasons.append(
-            f"Inside {matched_zone['name']} ({int(matched_dist or 0)}m from center, radius {int(matched_zone['radius_m'])}m)"
-        )
-        reasons.append(f"Area profile: {matched_zone.get('description', area_cat)} (nearby POIs: {pois_500m})")
-    elif match_type == "NEARBY_INFERRED" and nearby_cands:
-        cand_str = ", ".join(
-            f"{c['name']} ({int(c['distance_m'])}m, {ZONE_NAMES.get(c['label'], '?')})"
-            for c in nearby_cands
-        )
-        reasons.append(f"Inferred {zone_label} from nearby zones: {cand_str}")
-    else:
-        reasons.append(f"Outside saved Ranchi zones (>1.5 km from pins); nearest safety hub is {int(geo['dist_to_safety_m'])}m away")
-
-    day_str = "Dark/Night" if is_dark else "Daylight"
-    reasons.append(f"{day_str} ({ist_hour:02d}:00 IST) | Weather: {weather_label} | Crowd={crowd_score:.2f}, Light={lighting_score:.2f}")
-
+    # 9. Explainable AI Dynamic Annotations (Movement / Anomaly / Schedule / Fall)
     if speed_kmh > 0 or dwell_sec > 30:
         reasons.append(f"Movement: speed={speed_kmh:.1f} km/h, dwell={int(dwell_sec)}s")
     if anomaly_detected:
@@ -482,7 +533,7 @@ def receive_telemetry(payload: TelemetryIn):
     if payload.fall_flag == 1:
         reasons.append("Fall detected by motion sensor")
 
-    zone_reason = reasons[0]
+    zone_reason = reasons[0] if reasons else ""
 
     # 10. Debounced FCM Push Alert
     alert_triggered = False
@@ -536,9 +587,9 @@ def receive_telemetry(payload: TelemetryIn):
         "lighting_score": round(lighting_score, 2),
         "schedule_mismatch": bool(sched["mismatch"]),
         "expected_place": sched["expected_place"],
-        "nearest_green": geo.get("nearest_green"),
-        "nearest_yellow": geo.get("nearest_yellow"),
-        "nearest_red": geo.get("nearest_red"),
+        "nearest_green": nearest_green,
+        "nearest_yellow": nearest_yellow,
+        "nearest_red": nearest_red,
         "risk_score": round(smoothed_risk, 3),
         "gsr": payload.gsr,
         "activity": payload.activity or ("Falling" if payload.fall_flag else "Monitoring"),
@@ -568,9 +619,9 @@ def receive_telemetry(payload: TelemetryIn):
         "anomaly_detected": anomaly_detected,
         "schedule_mismatch": bool(sched["mismatch"]),
         "expected_place": sched["expected_place"],
-        "nearest_green": geo.get("nearest_green"),
-        "nearest_yellow": geo.get("nearest_yellow"),
-        "nearest_red": geo.get("nearest_red"),
+        "nearest_green": nearest_green,
+        "nearest_yellow": nearest_yellow,
+        "nearest_red": nearest_red,
         "risk_score": round(smoothed_risk, 3),
         "buzzer": 1 if final_status == "UNSAFE" else 0,
     }

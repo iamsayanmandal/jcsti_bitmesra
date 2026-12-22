@@ -230,16 +230,17 @@ GEOLOCATION_JS = """
 with gr.Blocks(title="JCSTI Cloud ML") as demo:
     gr.Markdown("# JCSTI: Cloud ML & Geofencing Control Panel")
     gr.Markdown(
-        "671 Ranchi Locations & OSRM Corridors | Calibrated HistGradientBoosting (16 Features) + IsolationForest + Open-Meteo"
+        "671 Ranchi Locations + 138 BIT Mesra Micro-Zones (54 Polygons, 19-Feature Campus ML) | IsolationForest + Open-Meteo"
     )
 
     with gr.Tab("1. Live GPS & ML Tester"):
         with gr.Row():
             gps_btn = gr.Button("Use My Current GPS Location", variant="primary")
-            preset_mesra = gr.Button("BIT Mesra (Green)")
-            preset_park = gr.Button("BIT Park (Day=Safe, Night=Red)")
-            preset_ring = gr.Button("Ring Road (Red)")
-            preset_kanke = gr.Button("Kanke Dam (Red)")
+            preset_mesra = gr.Button("Hostel 8 Girls (Curfew 9PM)")
+            preset_canteen = gr.Button("Apni Rasoi Canteen")
+            preset_park = gr.Button("BIT Playground (Day=Safe, Night=Red)")
+            preset_forest = gr.Button("Campus Forest Area #1")
+            preset_ring = gr.Button("Ranchi Ring Road (Red)")
 
         gps_status = gr.Textbox(label="GPS Status", value="Click 'Use My Current GPS Location' or pick a Ranchi preset", interactive=False)
 
@@ -256,10 +257,11 @@ with gr.Blocks(title="JCSTI Cloud ML") as demo:
         out_tel = gr.Textbox(label="Raw API Response")
 
         gps_btn.click(fn=None, inputs=None, outputs=[lat_in, lng_in, gps_status], js=GEOLOCATION_JS)
-        preset_mesra.click(lambda: (23.428758, 85.423614, "Preset: BIT Mesra"), outputs=[lat_in, lng_in, gps_status])
-        preset_park.click(lambda: (23.415002, 85.442667, "Preset: BIT Park (Try Hour=14 vs Hour=22!)"), outputs=[lat_in, lng_in, gps_status])
-        preset_ring.click(lambda: (23.444470, 85.416538, "Preset: Ranchi Ring Road"), outputs=[lat_in, lng_in, gps_status])
-        preset_kanke.click(lambda: (23.405078, 85.305015, "Preset: Kanke Dam"), outputs=[lat_in, lng_in, gps_status])
+        preset_mesra.click(lambda: (23.415860, 85.441024, "Preset: BIT Mesra Hostel 8 (Girls Hostel, curfew 21:00)"), outputs=[lat_in, lng_in, gps_status])
+        preset_canteen.click(lambda: (23.412523, 85.441671, "Preset: Apni Rasoi (Open 10:00-21:00)"), outputs=[lat_in, lng_in, gps_status])
+        preset_park.click(lambda: (23.425763, 85.433685, "Preset: BIT Playground (Try Hour=14 vs Hour=22!)"), outputs=[lat_in, lng_in, gps_status])
+        preset_forest.click(lambda: (23.421109, 85.439483, "Preset: Campus Forest Area #1"), outputs=[lat_in, lng_in, gps_status])
+        preset_ring.click(lambda: (23.444470, 85.416538, "Preset: Ranchi Ring Road (Outside Campus)"), outputs=[lat_in, lng_in, gps_status])
 
         btn_tel.click(
             ui_test_telemetry,

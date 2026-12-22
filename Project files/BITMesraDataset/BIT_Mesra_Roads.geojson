@@ -1,0 +1,4725 @@
+{
+  "type": "FeatureCollection",
+  "name": "BIT_Mesra_Roads",
+  "description": "Road and track segments intersected with the mapped BIT Mesra campus boundary.",
+  "source": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+  "license": "ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/",
+  "retrieved_date_ist": "2026-12-21",
+  "boundary": "https://www.openstreetmap.org/way/425598192",
+  "notes": "Null = unverified or unavailable. No safety rating has been assigned. Coordinates follow GeoJSON longitude, latitude order. The data has not been field-verified. length_m is the WGS84 geodesic length in metres inside the campus polygon. full_osm_length_m covers the entire original way. Each way is counted once. near_midpoint is the nearest of the 60 mapped landmarks to the segment midpoint using UTM 45N. This is a reference, not a road name or routing distance.",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/326467293",
+      "properties": {
+        "osm_id": "way/326467293",
+        "osm_url": "https://www.openstreetmap.org/way/326467293",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 1439.409,
+        "full_osm_length_m": 1439.409,
+        "clipped": false,
+        "near_midpoint": "OC",
+        "landmark_osm_id": "relation/5373905",
+        "midpoint_distance_m": 27.5,
+        "start_lat": 23.4175658,
+        "start_lng": 85.4412336,
+        "end_lat": 23.4244306,
+        "end_lng": 85.4334219,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4412336,
+            23.4175658
+          ],
+          [
+            85.4393428,
+            23.4233468
+          ],
+          [
+            85.4392211,
+            23.4236615
+          ],
+          [
+            85.4386501,
+            23.4252723
+          ],
+          [
+            85.4385968,
+            23.425321
+          ],
+          [
+            85.4384951,
+            23.4253253
+          ],
+          [
+            85.4357039,
+            23.4248242
+          ],
+          [
+            85.4334219,
+            23.4244306
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326466375",
+      "properties": {
+        "osm_id": "way/326466375",
+        "osm_url": "https://www.openstreetmap.org/way/326466375",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 1379.659,
+        "full_osm_length_m": 1379.659,
+        "clipped": false,
+        "near_midpoint": "Hotel Management",
+        "landmark_osm_id": "way/360984243",
+        "midpoint_distance_m": 75.2,
+        "start_lat": 23.4176564,
+        "start_lng": 85.4416181,
+        "end_lat": 23.4215402,
+        "end_lng": 85.4329835,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4416181,
+            23.4176564
+          ],
+          [
+            85.4412336,
+            23.4175658
+          ],
+          [
+            85.4405146,
+            23.417374
+          ],
+          [
+            85.4398359,
+            23.4171639
+          ],
+          [
+            85.4396216,
+            23.4171051
+          ],
+          [
+            85.438896,
+            23.416885
+          ],
+          [
+            85.4383814,
+            23.4167691
+          ],
+          [
+            85.4379026,
+            23.4165981
+          ],
+          [
+            85.4377248,
+            23.416596
+          ],
+          [
+            85.4375957,
+            23.4165532
+          ],
+          [
+            85.4368932,
+            23.4163237
+          ],
+          [
+            85.4350999,
+            23.4158026
+          ],
+          [
+            85.435016,
+            23.4157956
+          ],
+          [
+            85.4349521,
+            23.4158157
+          ],
+          [
+            85.4349103,
+            23.4158534
+          ],
+          [
+            85.434489,
+            23.4171837
+          ],
+          [
+            85.4337361,
+            23.4193416
+          ],
+          [
+            85.4332442,
+            23.4207773
+          ],
+          [
+            85.4329835,
+            23.4215402
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326466112",
+      "properties": {
+        "osm_id": "way/326466112",
+        "osm_url": "https://www.openstreetmap.org/way/326466112",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 1009.522,
+        "full_osm_length_m": 1009.522,
+        "clipped": false,
+        "near_midpoint": "Upper Lawn",
+        "landmark_osm_id": "way/326476719",
+        "midpoint_distance_m": 6.2,
+        "start_lat": 23.4165981,
+        "start_lng": 85.4379026,
+        "end_lat": 23.416885,
+        "end_lng": 85.438896,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4379026,
+            23.4165981
+          ],
+          [
+            85.4385235,
+            23.4147179
+          ],
+          [
+            85.4391335,
+            23.4127913
+          ],
+          [
+            85.439201,
+            23.412726
+          ],
+          [
+            85.4393283,
+            23.412689
+          ],
+          [
+            85.4396378,
+            23.4127206
+          ],
+          [
+            85.4397767,
+            23.412758
+          ],
+          [
+            85.4399156,
+            23.4128102
+          ],
+          [
+            85.440027,
+            23.4128692
+          ],
+          [
+            85.4401196,
+            23.4129429
+          ],
+          [
+            85.4401689,
+            23.4130179
+          ],
+          [
+            85.4401849,
+            23.413094
+          ],
+          [
+            85.43954,
+            23.4150121
+          ],
+          [
+            85.438896,
+            23.416885
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326467290",
+      "properties": {
+        "osm_id": "way/326467290",
+        "osm_url": "https://www.openstreetmap.org/way/326467290",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 1003.716,
+        "full_osm_length_m": 1003.716,
+        "clipped": false,
+        "near_midpoint": "Research And Development Building",
+        "landmark_osm_id": "relation/5372527",
+        "midpoint_distance_m": 74.9,
+        "start_lat": 23.4175658,
+        "start_lng": 85.4412336,
+        "end_lat": 23.4114388,
+        "end_lng": 85.4454813,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4412336,
+            23.4175658
+          ],
+          [
+            85.4418688,
+            23.4156591
+          ],
+          [
+            85.4424644,
+            23.4137527
+          ],
+          [
+            85.4428418,
+            23.4125741
+          ],
+          [
+            85.4434134,
+            23.4108429
+          ],
+          [
+            85.4434621,
+            23.4107897
+          ],
+          [
+            85.443542,
+            23.4107961
+          ],
+          [
+            85.4454813,
+            23.4114388
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326466129",
+      "properties": {
+        "osm_id": "way/326466129",
+        "osm_url": "https://www.openstreetmap.org/way/326466129",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 809.054,
+        "full_osm_length_m": 809.054,
+        "clipped": false,
+        "near_midpoint": "Inner Canteen",
+        "landmark_osm_id": "way/326477395",
+        "midpoint_distance_m": 1.6,
+        "start_lat": 23.4125329,
+        "start_lng": 85.4381703,
+        "end_lat": 23.4131741,
+        "end_lng": 85.4449213,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4381703,
+            23.4125329
+          ],
+          [
+            85.4385443,
+            23.4114503
+          ],
+          [
+            85.4386084,
+            23.4114034
+          ],
+          [
+            85.4386958,
+            23.4114036
+          ],
+          [
+            85.4396464,
+            23.4116649
+          ],
+          [
+            85.4407491,
+            23.4119811
+          ],
+          [
+            85.4414592,
+            23.4121899
+          ],
+          [
+            85.4428418,
+            23.4125741
+          ],
+          [
+            85.4442907,
+            23.4129667
+          ],
+          [
+            85.4449213,
+            23.4131741
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326467291",
+      "properties": {
+        "osm_id": "way/326467291",
+        "osm_url": "https://www.openstreetmap.org/way/326467291",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 694.894,
+        "full_osm_length_m": 694.894,
+        "clipped": false,
+        "near_midpoint": "Hostel 10",
+        "landmark_osm_id": "way/360984236",
+        "midpoint_distance_m": 221.0,
+        "start_lat": 23.4221465,
+        "start_lng": 85.4352475,
+        "end_lat": 23.4167691,
+        "end_lng": 85.4383814,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4352475,
+            23.4221465
+          ],
+          [
+            85.4362347,
+            23.420806
+          ],
+          [
+            85.4363757,
+            23.4206452
+          ],
+          [
+            85.4364683,
+            23.4205541
+          ],
+          [
+            85.4366016,
+            23.4204594
+          ],
+          [
+            85.437173,
+            23.4201243
+          ],
+          [
+            85.43725,
+            23.4200238
+          ],
+          [
+            85.4373147,
+            23.419886
+          ],
+          [
+            85.4377593,
+            23.4185817
+          ],
+          [
+            85.4382679,
+            23.4171033
+          ],
+          [
+            85.4383814,
+            23.4167691
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326475875",
+      "properties": {
+        "osm_id": "way/326475875",
+        "osm_url": "https://www.openstreetmap.org/way/326475875",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 665.533,
+        "full_osm_length_m": 665.533,
+        "clipped": false,
+        "near_midpoint": "Hostel 10",
+        "landmark_osm_id": "way/360984236",
+        "midpoint_distance_m": 63.8,
+        "start_lat": 23.4163237,
+        "start_lng": 85.4368932,
+        "end_lat": 23.4220588,
+        "end_lng": 85.4349488,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4368932,
+            23.4163237
+          ],
+          [
+            85.4365638,
+            23.4173038
+          ],
+          [
+            85.4365253,
+            23.4174257
+          ],
+          [
+            85.436351,
+            23.4179249
+          ],
+          [
+            85.4362527,
+            23.4182175
+          ],
+          [
+            85.4359927,
+            23.4189856
+          ],
+          [
+            85.4358726,
+            23.4193493
+          ],
+          [
+            85.4357124,
+            23.4198264
+          ],
+          [
+            85.4356729,
+            23.4199362
+          ],
+          [
+            85.4349488,
+            23.4220588
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975887584",
+      "properties": {
+        "osm_id": "way/975887584",
+        "osm_url": "https://www.openstreetmap.org/way/975887584",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 638.959,
+        "full_osm_length_m": 649.367,
+        "clipped": true,
+        "near_midpoint": "BIT Playground",
+        "landmark_osm_id": "way/317325969",
+        "midpoint_distance_m": 83.6,
+        "start_lat": 23.4271838,
+        "start_lng": 85.43200151,
+        "end_lat": 23.4248242,
+        "end_lng": 85.4357039,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.43200151,
+            23.4271838
+          ],
+          [
+            85.4350675,
+            23.4276287
+          ],
+          [
+            85.4351142,
+            23.4276244
+          ],
+          [
+            85.4351468,
+            23.4276009
+          ],
+          [
+            85.4351539,
+            23.4275559
+          ],
+          [
+            85.435271,
+            23.4269742
+          ],
+          [
+            85.4353838,
+            23.4264141
+          ],
+          [
+            85.4357039,
+            23.4248242
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975895043",
+      "properties": {
+        "osm_id": "way/975895043",
+        "osm_url": "https://www.openstreetmap.org/way/975895043",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 626.974,
+        "full_osm_length_m": 626.974,
+        "clipped": false,
+        "near_midpoint": "Laxmi Canteen",
+        "landmark_osm_id": "way/1235566559",
+        "midpoint_distance_m": 73.1,
+        "start_lat": 23.4144186,
+        "start_lng": 85.4375685,
+        "end_lat": 23.4125329,
+        "end_lng": 85.4381703,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4375685,
+            23.4144186
+          ],
+          [
+            85.4357152,
+            23.4139057
+          ],
+          [
+            85.4356665,
+            23.4138698
+          ],
+          [
+            85.4356452,
+            23.4138232
+          ],
+          [
+            85.435639,
+            23.4137581
+          ],
+          [
+            85.4357962,
+            23.4132661
+          ],
+          [
+            85.4360166,
+            23.412569
+          ],
+          [
+            85.4361582,
+            23.4121211
+          ],
+          [
+            85.4361839,
+            23.4120654
+          ],
+          [
+            85.4362212,
+            23.4120247
+          ],
+          [
+            85.4362703,
+            23.4120054
+          ],
+          [
+            85.4363403,
+            23.4120075
+          ],
+          [
+            85.4364781,
+            23.4120483
+          ],
+          [
+            85.4381703,
+            23.4125329
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326465874",
+      "properties": {
+        "osm_id": "way/326465874",
+        "osm_url": "https://www.openstreetmap.org/way/326465874",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 592.783,
+        "full_osm_length_m": 1380.351,
+        "clipped": true,
+        "near_midpoint": "Fujiya Ground",
+        "landmark_osm_id": "way/518545341",
+        "midpoint_distance_m": 22.3,
+        "start_lat": 23.42620332,
+        "start_lng": 85.4315022,
+        "end_lat": 23.4221465,
+        "end_lng": 85.4352475,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4315022,
+            23.42620332
+          ],
+          [
+            85.4320933,
+            23.4257058
+          ],
+          [
+            85.4326921,
+            23.4251751
+          ],
+          [
+            85.4327902,
+            23.4250967
+          ],
+          [
+            85.4328764,
+            23.4250173
+          ],
+          [
+            85.4334219,
+            23.4244306
+          ],
+          [
+            85.4338355,
+            23.423959
+          ],
+          [
+            85.4341801,
+            23.4235945
+          ],
+          [
+            85.4345019,
+            23.4231956
+          ],
+          [
+            85.4346448,
+            23.4230157
+          ],
+          [
+            85.434793,
+            23.4228162
+          ],
+          [
+            85.4352475,
+            23.4221465
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326475898",
+      "properties": {
+        "osm_id": "way/326475898",
+        "osm_url": "https://www.openstreetmap.org/way/326475898",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 574.895,
+        "full_osm_length_m": 574.895,
+        "clipped": false,
+        "near_midpoint": "Hostel 6",
+        "landmark_osm_id": "way/360984203",
+        "midpoint_distance_m": 102.6,
+        "start_lat": 23.4221465,
+        "start_lng": 85.4352475,
+        "end_lat": 23.4238942,
+        "end_lng": 85.4317503,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4352475,
+            23.4221465
+          ],
+          [
+            85.4349488,
+            23.4220588
+          ],
+          [
+            85.4342124,
+            23.421872
+          ],
+          [
+            85.4337878,
+            23.4217671
+          ],
+          [
+            85.4329835,
+            23.4215402
+          ],
+          [
+            85.4326242,
+            23.4214301
+          ],
+          [
+            85.4325424,
+            23.4214383
+          ],
+          [
+            85.4324945,
+            23.4214748
+          ],
+          [
+            85.4324603,
+            23.4215364
+          ],
+          [
+            85.4318825,
+            23.423312
+          ],
+          [
+            85.4318757,
+            23.4233426
+          ],
+          [
+            85.4318906,
+            23.4233816
+          ],
+          [
+            85.4319048,
+            23.4234355
+          ],
+          [
+            85.4318976,
+            23.4234896
+          ],
+          [
+            85.4317503,
+            23.4238942
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326476047",
+      "properties": {
+        "osm_id": "way/326476047",
+        "osm_url": "https://www.openstreetmap.org/way/326476047",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 508.543,
+        "full_osm_length_m": 508.543,
+        "clipped": false,
+        "near_midpoint": "BIT Park",
+        "landmark_osm_id": "way/1235588988",
+        "midpoint_distance_m": 47.2,
+        "start_lat": 23.4156591,
+        "start_lng": 85.4418688,
+        "end_lat": 23.4129667,
+        "end_lng": 85.4442907,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4418688,
+            23.4156591
+          ],
+          [
+            85.4428003,
+            23.4159188
+          ],
+          [
+            85.4432215,
+            23.4160489
+          ],
+          [
+            85.4432858,
+            23.4160454
+          ],
+          [
+            85.4433284,
+            23.4160136
+          ],
+          [
+            85.443938,
+            23.4141483
+          ],
+          [
+            85.4442907,
+            23.4129667
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326477552",
+      "properties": {
+        "osm_id": "way/326477552",
+        "osm_url": "https://www.openstreetmap.org/way/326477552",
+        "layer": "road",
+        "name": null,
+        "highway": "track",
+        "length_m": 495.391,
+        "full_osm_length_m": 495.391,
+        "clipped": false,
+        "near_midpoint": "GP Birla Auditorium",
+        "landmark_osm_id": "way/317325970",
+        "midpoint_distance_m": 143.8,
+        "start_lat": 23.4237182,
+        "start_lng": 85.4345585,
+        "end_lat": 23.4236615,
+        "end_lng": 85.4392211,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4345585,
+            23.4237182
+          ],
+          [
+            85.4347482,
+            23.4236589
+          ],
+          [
+            85.4348631,
+            23.4236255
+          ],
+          [
+            85.4349994,
+            23.4235725
+          ],
+          [
+            85.4351632,
+            23.4235061
+          ],
+          [
+            85.4353429,
+            23.4234427
+          ],
+          [
+            85.4355575,
+            23.4233961
+          ],
+          [
+            85.4358907,
+            23.4233239
+          ],
+          [
+            85.4361489,
+            23.4232894
+          ],
+          [
+            85.4363325,
+            23.4232676
+          ],
+          [
+            85.4364831,
+            23.4232726
+          ],
+          [
+            85.4366302,
+            23.4232761
+          ],
+          [
+            85.4367981,
+            23.4232808
+          ],
+          [
+            85.4370347,
+            23.4233016
+          ],
+          [
+            85.4372889,
+            23.4233064
+          ],
+          [
+            85.4374161,
+            23.4233161
+          ],
+          [
+            85.4375372,
+            23.4233371
+          ],
+          [
+            85.4377709,
+            23.4233884
+          ],
+          [
+            85.4379531,
+            23.4234235
+          ],
+          [
+            85.4380358,
+            23.4234277
+          ],
+          [
+            85.4381162,
+            23.4234212
+          ],
+          [
+            85.4381994,
+            23.4233983
+          ],
+          [
+            85.4383457,
+            23.4233276
+          ],
+          [
+            85.43863,
+            23.423417
+          ],
+          [
+            85.4388716,
+            23.4235189
+          ],
+          [
+            85.4392211,
+            23.4236615
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975908580",
+      "properties": {
+        "osm_id": "way/975908580",
+        "osm_url": "https://www.openstreetmap.org/way/975908580",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 494.083,
+        "full_osm_length_m": 652.777,
+        "clipped": true,
+        "near_midpoint": "OC",
+        "landmark_osm_id": "relation/5373905",
+        "midpoint_distance_m": 212.8,
+        "start_lat": 23.425321,
+        "start_lng": 85.4385968,
+        "end_lat": 23.4277762,
+        "end_lng": 85.44002831,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4385968,
+            23.425321
+          ],
+          [
+            85.4397415,
+            23.4255535
+          ],
+          [
+            85.4397999,
+            23.4255649
+          ],
+          [
+            85.4398548,
+            23.4255633
+          ],
+          [
+            85.4399061,
+            23.4255389
+          ],
+          [
+            85.4401663,
+            23.4253733
+          ],
+          [
+            85.4402361,
+            23.4253472
+          ],
+          [
+            85.4403095,
+            23.4253519
+          ],
+          [
+            85.4403583,
+            23.4253687
+          ],
+          [
+            85.4403969,
+            23.4253966
+          ],
+          [
+            85.4404193,
+            23.4254507
+          ],
+          [
+            85.4405392,
+            23.4258238
+          ],
+          [
+            85.4405474,
+            23.4258742
+          ],
+          [
+            85.4405494,
+            23.4259358
+          ],
+          [
+            85.4405372,
+            23.4260011
+          ],
+          [
+            85.4404904,
+            23.426126
+          ],
+          [
+            85.440462,
+            23.4261801
+          ],
+          [
+            85.4404254,
+            23.4262286
+          ],
+          [
+            85.4403664,
+            23.4262753
+          ],
+          [
+            85.4398805,
+            23.4267342
+          ],
+          [
+            85.4398297,
+            23.4267902
+          ],
+          [
+            85.4397829,
+            23.4268573
+          ],
+          [
+            85.4397687,
+            23.4269319
+          ],
+          [
+            85.4397809,
+            23.4270084
+          ],
+          [
+            85.4400188,
+            23.4277154
+          ],
+          [
+            85.44002831,
+            23.4277762
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326467288",
+      "properties": {
+        "osm_id": "way/326467288",
+        "osm_url": "https://www.openstreetmap.org/way/326467288",
+        "layer": "road",
+        "name": null,
+        "highway": "track",
+        "length_m": 464.136,
+        "full_osm_length_m": 464.136,
+        "clipped": false,
+        "near_midpoint": "VIP Guest House",
+        "landmark_osm_id": "way/518545335",
+        "midpoint_distance_m": 211.9,
+        "start_lat": 23.4201243,
+        "start_lng": 85.437173,
+        "end_lat": 23.417374,
+        "end_lng": 85.4405146,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.437173,
+            23.4201243
+          ],
+          [
+            85.4401474,
+            23.4180066
+          ],
+          [
+            85.4402115,
+            23.4179506
+          ],
+          [
+            85.440266,
+            23.4178829
+          ],
+          [
+            85.4405146,
+            23.417374
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326466132",
+      "properties": {
+        "osm_id": "way/326466132",
+        "osm_url": "https://www.openstreetmap.org/way/326466132",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 439.702,
+        "full_osm_length_m": 439.702,
+        "clipped": false,
+        "near_midpoint": "Hostel 4",
+        "landmark_osm_id": "way/360852048",
+        "midpoint_distance_m": 50.6,
+        "start_lat": 23.4125329,
+        "start_lng": 85.4381703,
+        "end_lat": 23.4163237,
+        "end_lng": 85.4368932,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4381703,
+            23.4125329
+          ],
+          [
+            85.4375685,
+            23.4144186
+          ],
+          [
+            85.4368932,
+            23.4163237
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326467433",
+      "properties": {
+        "osm_id": "way/326467433",
+        "osm_url": "https://www.openstreetmap.org/way/326467433",
+        "layer": "road",
+        "name": null,
+        "highway": "track",
+        "length_m": 439.176,
+        "full_osm_length_m": 439.176,
+        "clipped": false,
+        "near_midpoint": "GP Birla Auditorium",
+        "landmark_osm_id": "way/317325970",
+        "midpoint_distance_m": 105.3,
+        "start_lat": 23.4221465,
+        "start_lng": 85.4352475,
+        "end_lat": 23.4233468,
+        "end_lng": 85.4393428,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4352475,
+            23.4221465
+          ],
+          [
+            85.4368997,
+            23.4226086
+          ],
+          [
+            85.4376448,
+            23.4228266
+          ],
+          [
+            85.4393428,
+            23.4233468
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975908583",
+      "properties": {
+        "osm_id": "way/975908583",
+        "osm_url": "https://www.openstreetmap.org/way/975908583",
+        "layer": "road",
+        "name": null,
+        "highway": "track",
+        "length_m": 438.145,
+        "full_osm_length_m": 438.145,
+        "clipped": false,
+        "near_midpoint": "OC",
+        "landmark_osm_id": "relation/5373905",
+        "midpoint_distance_m": 232.4,
+        "start_lat": 23.4253472,
+        "start_lng": 85.4402361,
+        "end_lat": 23.423259,
+        "end_lng": 85.4436091,
+        "surface": "unpaved",
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4402361,
+            23.4253472
+          ],
+          [
+            85.440453,
+            23.4251865
+          ],
+          [
+            85.4405096,
+            23.4251589
+          ],
+          [
+            85.4405698,
+            23.4251427
+          ],
+          [
+            85.440653,
+            23.4251248
+          ],
+          [
+            85.4407319,
+            23.4251171
+          ],
+          [
+            85.4408034,
+            23.4251304
+          ],
+          [
+            85.4408707,
+            23.4251654
+          ],
+          [
+            85.4409273,
+            23.4252011
+          ],
+          [
+            85.4409769,
+            23.4252206
+          ],
+          [
+            85.4410335,
+            23.4252352
+          ],
+          [
+            85.4410866,
+            23.4252352
+          ],
+          [
+            85.4411309,
+            23.425219
+          ],
+          [
+            85.441184,
+            23.4251849
+          ],
+          [
+            85.4412459,
+            23.4251021
+          ],
+          [
+            85.4412825,
+            23.4250488
+          ],
+          [
+            85.4413195,
+            23.4250121
+          ],
+          [
+            85.4414058,
+            23.4249697
+          ],
+          [
+            85.441603,
+            23.4248792
+          ],
+          [
+            85.441717,
+            23.4248255
+          ],
+          [
+            85.4418218,
+            23.4247519
+          ],
+          [
+            85.4419358,
+            23.4246417
+          ],
+          [
+            85.4436091,
+            23.423259
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975895047",
+      "properties": {
+        "osm_id": "way/975895047",
+        "osm_url": "https://www.openstreetmap.org/way/975895047",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 400.396,
+        "full_osm_length_m": 400.396,
+        "clipped": false,
+        "near_midpoint": "Shiv Mandir",
+        "landmark_osm_id": "way/1235588985",
+        "midpoint_distance_m": 57.5,
+        "start_lat": 23.4143161,
+        "start_lng": 85.4445742,
+        "end_lat": 23.4108529,
+        "end_lng": 85.4456964,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4445742,
+            23.4143161
+          ],
+          [
+            85.4449213,
+            23.4131741
+          ],
+          [
+            85.4454813,
+            23.4114388
+          ],
+          [
+            85.4456964,
+            23.4108529
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326476045",
+      "properties": {
+        "osm_id": "way/326476045",
+        "osm_url": "https://www.openstreetmap.org/way/326476045",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 390.338,
+        "full_osm_length_m": 390.338,
+        "clipped": false,
+        "near_midpoint": "Inner Park",
+        "landmark_osm_id": "way/1235588986",
+        "midpoint_distance_m": 31.1,
+        "start_lat": 23.4137527,
+        "start_lng": 85.4424644,
+        "end_lat": 23.4148257,
+        "end_lng": 85.4461001,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4424644,
+            23.4137527
+          ],
+          [
+            85.443938,
+            23.4141483
+          ],
+          [
+            85.4445742,
+            23.4143161
+          ],
+          [
+            85.4461001,
+            23.4148257
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975895045",
+      "properties": {
+        "osm_id": "way/975895045",
+        "osm_url": "https://www.openstreetmap.org/way/975895045",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 355.732,
+        "full_osm_length_m": 355.732,
+        "clipped": false,
+        "near_midpoint": "NCC Ground",
+        "landmark_osm_id": "way/518545332",
+        "midpoint_distance_m": 4.4,
+        "start_lat": 23.4121899,
+        "start_lng": 85.4414592,
+        "end_lat": 23.4107897,
+        "end_lng": 85.4434621,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4414592,
+            23.4121899
+          ],
+          [
+            85.4420125,
+            23.4104549
+          ],
+          [
+            85.4420465,
+            23.410428
+          ],
+          [
+            85.4420882,
+            23.4104174
+          ],
+          [
+            85.442139,
+            23.4104237
+          ],
+          [
+            85.4428467,
+            23.4106095
+          ],
+          [
+            85.4432121,
+            23.4107152
+          ],
+          [
+            85.4434621,
+            23.4107897
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326466092",
+      "properties": {
+        "osm_id": "way/326466092",
+        "osm_url": "https://www.openstreetmap.org/way/326466092",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 355.221,
+        "full_osm_length_m": 355.221,
+        "clipped": false,
+        "near_midpoint": "Hostel 1",
+        "landmark_osm_id": "way/360852044",
+        "midpoint_distance_m": 32.5,
+        "start_lat": 23.4121899,
+        "start_lng": 85.4414592,
+        "end_lat": 23.4152462,
+        "end_lng": 85.4404051,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4414592,
+            23.4121899
+          ],
+          [
+            85.4410699,
+            23.4133424
+          ],
+          [
+            85.4404051,
+            23.4152462
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326475855",
+      "properties": {
+        "osm_id": "way/326475855",
+        "osm_url": "https://www.openstreetmap.org/way/326475855",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 334.139,
+        "full_osm_length_m": 334.139,
+        "clipped": false,
+        "near_midpoint": "Hostel 7",
+        "landmark_osm_id": "way/360984205",
+        "midpoint_distance_m": 20.0,
+        "start_lat": 23.4255377,
+        "start_lng": 85.432155,
+        "end_lat": 23.423959,
+        "end_lng": 85.4338355,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.432155,
+            23.4255377
+          ],
+          [
+            85.4322166,
+            23.4253695
+          ],
+          [
+            85.4324168,
+            23.424807
+          ],
+          [
+            85.4324075,
+            23.4247295
+          ],
+          [
+            85.4324024,
+            23.4246756
+          ],
+          [
+            85.4324397,
+            23.4245535
+          ],
+          [
+            85.4324738,
+            23.4245069
+          ],
+          [
+            85.4325278,
+            23.4244708
+          ],
+          [
+            85.4327261,
+            23.4237136
+          ],
+          [
+            85.4327543,
+            23.4236775
+          ],
+          [
+            85.4328019,
+            23.4236632
+          ],
+          [
+            85.4328617,
+            23.4236638
+          ],
+          [
+            85.433099,
+            23.4237371
+          ],
+          [
+            85.4338355,
+            23.423959
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326476081",
+      "properties": {
+        "osm_id": "way/326476081",
+        "osm_url": "https://www.openstreetmap.org/way/326476081",
+        "layer": "road",
+        "name": null,
+        "highway": "track",
+        "length_m": 275.64,
+        "full_osm_length_m": 275.64,
+        "clipped": false,
+        "near_midpoint": "Hostel 3",
+        "landmark_osm_id": "way/360852045",
+        "midpoint_distance_m": 121.4,
+        "start_lat": 23.4171051,
+        "start_lng": 85.4396216,
+        "end_lat": 23.4185817,
+        "end_lng": 85.4377593,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4396216,
+            23.4171051
+          ],
+          [
+            85.4396618,
+            23.4173266
+          ],
+          [
+            85.439658,
+            23.417366
+          ],
+          [
+            85.4396238,
+            23.417396
+          ],
+          [
+            85.4394991,
+            23.4174482
+          ],
+          [
+            85.4393823,
+            23.4174955
+          ],
+          [
+            85.4392777,
+            23.4175446
+          ],
+          [
+            85.4391225,
+            23.4176436
+          ],
+          [
+            85.4389814,
+            23.4177512
+          ],
+          [
+            85.4388524,
+            23.4178705
+          ],
+          [
+            85.4387563,
+            23.4179853
+          ],
+          [
+            85.4385875,
+            23.4182228
+          ],
+          [
+            85.4385342,
+            23.4182776
+          ],
+          [
+            85.4384707,
+            23.4183306
+          ],
+          [
+            85.43834,
+            23.4184342
+          ],
+          [
+            85.4382145,
+            23.4185211
+          ],
+          [
+            85.4381593,
+            23.4185494
+          ],
+          [
+            85.4380899,
+            23.4185722
+          ],
+          [
+            85.4379785,
+            23.4185807
+          ],
+          [
+            85.4377593,
+            23.4185817
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975900907",
+      "properties": {
+        "osm_id": "way/975900907",
+        "osm_url": "https://www.openstreetmap.org/way/975900907",
+        "layer": "road",
+        "name": null,
+        "highway": "track",
+        "length_m": 252.64,
+        "full_osm_length_m": 252.64,
+        "clipped": false,
+        "near_midpoint": "Hostel 11",
+        "landmark_osm_id": "way/360984237",
+        "midpoint_distance_m": 137.4,
+        "start_lat": 23.4185817,
+        "start_lng": 85.4377593,
+        "end_lat": 23.4198264,
+        "end_lng": 85.4357124,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4377593,
+            23.4185817
+          ],
+          [
+            85.4372719,
+            23.4188494
+          ],
+          [
+            85.4369215,
+            23.4190458
+          ],
+          [
+            85.436856,
+            23.4190824
+          ],
+          [
+            85.4367804,
+            23.4191171
+          ],
+          [
+            85.4364365,
+            23.4192735
+          ],
+          [
+            85.4363663,
+            23.4193031
+          ],
+          [
+            85.4362943,
+            23.4193416
+          ],
+          [
+            85.4362449,
+            23.4193841
+          ],
+          [
+            85.4361283,
+            23.4195251
+          ],
+          [
+            85.4360887,
+            23.4195673
+          ],
+          [
+            85.4360402,
+            23.4196064
+          ],
+          [
+            85.4358808,
+            23.4197105
+          ],
+          [
+            85.4357124,
+            23.4198264
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326467399",
+      "properties": {
+        "osm_id": "way/326467399",
+        "osm_url": "https://www.openstreetmap.org/way/326467399",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 251.308,
+        "full_osm_length_m": 251.308,
+        "clipped": false,
+        "near_midpoint": "Hostel 5",
+        "landmark_osm_id": "way/360984240",
+        "midpoint_distance_m": 7.5,
+        "start_lat": 23.421872,
+        "start_lng": 85.4342124,
+        "end_lat": 23.4197107,
+        "end_lng": 85.4349417,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4342124,
+            23.421872
+          ],
+          [
+            85.4344837,
+            23.4210639
+          ],
+          [
+            85.4344928,
+            23.4209733
+          ],
+          [
+            85.434504,
+            23.4209183
+          ],
+          [
+            85.4346126,
+            23.4205626
+          ],
+          [
+            85.4346331,
+            23.4205192
+          ],
+          [
+            85.4346704,
+            23.420468
+          ],
+          [
+            85.4349417,
+            23.4197107
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975895044",
+      "properties": {
+        "osm_id": "way/975895044",
+        "osm_url": "https://www.openstreetmap.org/way/975895044",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 250.736,
+        "full_osm_length_m": 250.736,
+        "clipped": false,
+        "near_midpoint": "Department of Chemical Engineering",
+        "landmark_osm_id": "way/360852057",
+        "midpoint_distance_m": 21.3,
+        "start_lat": 23.4116649,
+        "start_lng": 85.4396464,
+        "end_lat": 23.411157,
+        "end_lng": 85.4408318,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4396464,
+            23.4116649
+          ],
+          [
+            85.4398667,
+            23.4108706
+          ],
+          [
+            85.439935,
+            23.4106236
+          ],
+          [
+            85.4399597,
+            23.4105979
+          ],
+          [
+            85.4400059,
+            23.4105931
+          ],
+          [
+            85.440773,
+            23.4108613
+          ],
+          [
+            85.4408402,
+            23.4108975
+          ],
+          [
+            85.4408818,
+            23.41094
+          ],
+          [
+            85.440888,
+            23.4109824
+          ],
+          [
+            85.4408741,
+            23.4110559
+          ],
+          [
+            85.4408318,
+            23.411157
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975889119",
+      "properties": {
+        "osm_id": "way/975889119",
+        "osm_url": "https://www.openstreetmap.org/way/975889119",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 244.142,
+        "full_osm_length_m": 244.142,
+        "clipped": false,
+        "near_midpoint": "Research And Development Building",
+        "landmark_osm_id": "relation/5372527",
+        "midpoint_distance_m": 41.0,
+        "start_lat": 23.413094,
+        "start_lng": 85.4401849,
+        "end_lat": 23.4137527,
+        "end_lng": 85.4424644,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4401849,
+            23.413094
+          ],
+          [
+            85.4410699,
+            23.4133424
+          ],
+          [
+            85.4424644,
+            23.4137527
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975884386",
+      "properties": {
+        "osm_id": "way/975884386",
+        "osm_url": "https://www.openstreetmap.org/way/975884386",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 232.443,
+        "full_osm_length_m": 232.443,
+        "clipped": false,
+        "near_midpoint": "Hostel 6",
+        "landmark_osm_id": "way/360984203",
+        "midpoint_distance_m": 9.5,
+        "start_lat": 23.4237371,
+        "start_lng": 85.433099,
+        "end_lat": 23.4217671,
+        "end_lng": 85.4337878,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.433099,
+            23.4237371
+          ],
+          [
+            85.4333487,
+            23.4229859
+          ],
+          [
+            85.4333441,
+            23.4229355
+          ],
+          [
+            85.4333359,
+            23.4228789
+          ],
+          [
+            85.4333652,
+            23.4227551
+          ],
+          [
+            85.4333973,
+            23.4227133
+          ],
+          [
+            85.4334671,
+            23.4226691
+          ],
+          [
+            85.4337878,
+            23.4217671
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975900899",
+      "properties": {
+        "osm_id": "way/975900899",
+        "osm_url": "https://www.openstreetmap.org/way/975900899",
+        "layer": "road",
+        "name": null,
+        "highway": "track",
+        "length_m": 230.66,
+        "full_osm_length_m": 230.66,
+        "clipped": false,
+        "near_midpoint": "GP Birla Auditorium",
+        "landmark_osm_id": "way/317325970",
+        "midpoint_distance_m": 217.0,
+        "start_lat": 23.4206452,
+        "start_lng": 85.4363757,
+        "end_lat": 23.4226086,
+        "end_lng": 85.4368997,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4363757,
+            23.4206452
+          ],
+          [
+            85.4365147,
+            23.4210171
+          ],
+          [
+            85.4365277,
+            23.4211253
+          ],
+          [
+            85.4365151,
+            23.4212319
+          ],
+          [
+            85.4364858,
+            23.4213444
+          ],
+          [
+            85.436471,
+            23.42153
+          ],
+          [
+            85.4364742,
+            23.4216394
+          ],
+          [
+            85.4365089,
+            23.4218723
+          ],
+          [
+            85.4365676,
+            23.4220617
+          ],
+          [
+            85.4366409,
+            23.4222318
+          ],
+          [
+            85.4367313,
+            23.4223822
+          ],
+          [
+            85.4367878,
+            23.422464
+          ],
+          [
+            85.4368554,
+            23.4225574
+          ],
+          [
+            85.4368997,
+            23.4226086
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975908579",
+      "properties": {
+        "osm_id": "way/975908579",
+        "osm_url": "https://www.openstreetmap.org/way/975908579",
+        "layer": "road",
+        "name": null,
+        "highway": "track",
+        "length_m": 229.522,
+        "full_osm_length_m": 229.522,
+        "clipped": false,
+        "near_midpoint": "Research Scholar Hostel",
+        "landmark_osm_id": "relation/5373878",
+        "midpoint_distance_m": 108.6,
+        "start_lat": 23.4264141,
+        "start_lng": 85.4353838,
+        "end_lat": 23.4260238,
+        "end_lng": 85.4373452,
+        "surface": "unpaved",
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4353838,
+            23.4264141
+          ],
+          [
+            85.4356508,
+            23.4261724
+          ],
+          [
+            85.4357004,
+            23.4261334
+          ],
+          [
+            85.4357818,
+            23.4261025
+          ],
+          [
+            85.4358543,
+            23.4260879
+          ],
+          [
+            85.4359287,
+            23.4260895
+          ],
+          [
+            85.4359924,
+            23.4261042
+          ],
+          [
+            85.4360862,
+            23.426135
+          ],
+          [
+            85.4361641,
+            23.4261529
+          ],
+          [
+            85.4362331,
+            23.426161
+          ],
+          [
+            85.4363251,
+            23.4261691
+          ],
+          [
+            85.4363747,
+            23.4261724
+          ],
+          [
+            85.4364331,
+            23.4261805
+          ],
+          [
+            85.436488,
+            23.4261951
+          ],
+          [
+            85.4365623,
+            23.4262243
+          ],
+          [
+            85.4366048,
+            23.4262422
+          ],
+          [
+            85.4366473,
+            23.4262487
+          ],
+          [
+            85.4367039,
+            23.4262471
+          ],
+          [
+            85.4367678,
+            23.4262292
+          ],
+          [
+            85.4368508,
+            23.4261756
+          ],
+          [
+            85.4370819,
+            23.4259772
+          ],
+          [
+            85.4371073,
+            23.4259641
+          ],
+          [
+            85.437148,
+            23.4259567
+          ],
+          [
+            85.4371795,
+            23.4259557
+          ],
+          [
+            85.437213,
+            23.4259595
+          ],
+          [
+            85.4372567,
+            23.4259753
+          ],
+          [
+            85.4373452,
+            23.4260238
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326476231",
+      "properties": {
+        "osm_id": "way/326476231",
+        "osm_url": "https://www.openstreetmap.org/way/326476231",
+        "layer": "road",
+        "name": null,
+        "highway": "track",
+        "length_m": 220.631,
+        "full_osm_length_m": 220.631,
+        "clipped": false,
+        "near_midpoint": "Institute Guest House - II",
+        "landmark_osm_id": "way/360984195",
+        "midpoint_distance_m": 121.2,
+        "start_lat": 23.4171033,
+        "start_lng": 85.4382679,
+        "end_lat": 23.4179249,
+        "end_lng": 85.436351,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4382679,
+            23.4171033
+          ],
+          [
+            85.4380096,
+            23.4172597
+          ],
+          [
+            85.4378326,
+            23.4174183
+          ],
+          [
+            85.4377178,
+            23.4174589
+          ],
+          [
+            85.4373832,
+            23.4175414
+          ],
+          [
+            85.4370278,
+            23.4176583
+          ],
+          [
+            85.4367523,
+            23.4177607
+          ],
+          [
+            85.4366042,
+            23.4178506
+          ],
+          [
+            85.4365473,
+            23.4179091
+          ],
+          [
+            85.436351,
+            23.4179249
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326477396",
+      "properties": {
+        "osm_id": "way/326477396",
+        "osm_url": "https://www.openstreetmap.org/way/326477396",
+        "layer": "road",
+        "name": "PMC",
+        "highway": "residential",
+        "length_m": 220.208,
+        "full_osm_length_m": 220.208,
+        "clipped": false,
+        "near_midpoint": "VIP Guest House",
+        "landmark_osm_id": "way/518545335",
+        "midpoint_distance_m": 33.0,
+        "start_lat": 23.4152462,
+        "start_lng": 85.4404051,
+        "end_lat": 23.4171639,
+        "end_lng": 85.4398359,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4404051,
+            23.4152462
+          ],
+          [
+            85.4398359,
+            23.4171639
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326466871",
+      "properties": {
+        "osm_id": "way/326466871",
+        "osm_url": "https://www.openstreetmap.org/way/326466871",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 208.801,
+        "full_osm_length_m": 208.801,
+        "clipped": false,
+        "near_midpoint": "Fine Arts Society",
+        "landmark_osm_id": "way/1235588983",
+        "midpoint_distance_m": 6.6,
+        "start_lat": 23.4119811,
+        "start_lng": 85.4407491,
+        "end_lat": 23.4108706,
+        "end_lng": 85.4398667,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4407491,
+            23.4119811
+          ],
+          [
+            85.440986,
+            23.411278
+          ],
+          [
+            85.440985,
+            23.4112248
+          ],
+          [
+            85.4409471,
+            23.4111913
+          ],
+          [
+            85.4408318,
+            23.411157
+          ],
+          [
+            85.4398667,
+            23.4108706
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326467396",
+      "properties": {
+        "osm_id": "way/326467396",
+        "osm_url": "https://www.openstreetmap.org/way/326467396",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 208.614,
+        "full_osm_length_m": 208.614,
+        "clipped": false,
+        "near_midpoint": "Hostel 10",
+        "landmark_osm_id": "way/360984236",
+        "midpoint_distance_m": 6.3,
+        "start_lat": 23.4193416,
+        "start_lng": 85.4337361,
+        "end_lat": 23.4199362,
+        "end_lng": 85.4356729,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4337361,
+            23.4193416
+          ],
+          [
+            85.4347945,
+            23.4196642
+          ],
+          [
+            85.4349417,
+            23.4197107
+          ],
+          [
+            85.4356729,
+            23.4199362
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975900900",
+      "properties": {
+        "osm_id": "way/975900900",
+        "osm_url": "https://www.openstreetmap.org/way/975900900",
+        "layer": "road",
+        "name": null,
+        "highway": "service",
+        "length_m": 184.314,
+        "full_osm_length_m": 184.314,
+        "clipped": false,
+        "near_midpoint": "Fujiya Ground",
+        "landmark_osm_id": "way/518545341",
+        "midpoint_distance_m": 11.7,
+        "start_lat": 23.4235945,
+        "start_lng": 85.4341801,
+        "end_lat": 23.4241501,
+        "end_lng": 85.4358801,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4341801,
+            23.4235945
+          ],
+          [
+            85.4345585,
+            23.4237182
+          ],
+          [
+            85.4358801,
+            23.4241501
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975895046",
+      "properties": {
+        "osm_id": "way/975895046",
+        "osm_url": "https://www.openstreetmap.org/way/975895046",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 182.794,
+        "full_osm_length_m": 182.794,
+        "clipped": false,
+        "near_midpoint": "NCC Shooting Range",
+        "landmark_osm_id": "way/518545333",
+        "midpoint_distance_m": 253.7,
+        "start_lat": 23.4108529,
+        "start_lng": 85.4456964,
+        "end_lat": 23.4092827,
+        "end_lng": 85.4462475,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4456964,
+            23.4108529
+          ],
+          [
+            85.4462475,
+            23.4092827
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975900904",
+      "properties": {
+        "osm_id": "way/975900904",
+        "osm_url": "https://www.openstreetmap.org/way/975900904",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 173.963,
+        "full_osm_length_m": 173.963,
+        "clipped": false,
+        "near_midpoint": "Laxmi Canteen",
+        "landmark_osm_id": "way/1235566559",
+        "midpoint_distance_m": 115.2,
+        "start_lat": 23.4132661,
+        "start_lng": 85.4357962,
+        "end_lat": 23.412569,
+        "end_lng": 85.4360166,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4357962,
+            23.4132661
+          ],
+          [
+            85.4354552,
+            23.413152
+          ],
+          [
+            85.4354015,
+            23.4131242
+          ],
+          [
+            85.4353711,
+            23.4130942
+          ],
+          [
+            85.4353571,
+            23.4130449
+          ],
+          [
+            85.4353571,
+            23.4129591
+          ],
+          [
+            85.4354249,
+            23.4125648
+          ],
+          [
+            85.4354342,
+            23.4125305
+          ],
+          [
+            85.4354646,
+            23.4124941
+          ],
+          [
+            85.4355136,
+            23.4124791
+          ],
+          [
+            85.4355696,
+            23.4124834
+          ],
+          [
+            85.4360166,
+            23.412569
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326467287",
+      "properties": {
+        "osm_id": "way/326467287",
+        "osm_url": "https://www.openstreetmap.org/way/326467287",
+        "layer": "road",
+        "name": null,
+        "highway": "service",
+        "length_m": 171.433,
+        "full_osm_length_m": 171.433,
+        "clipped": false,
+        "near_midpoint": "Hostel 11",
+        "landmark_osm_id": "way/360984237",
+        "midpoint_distance_m": 12.9,
+        "start_lat": 23.4171837,
+        "start_lng": 85.434489,
+        "end_lat": 23.4177951,
+        "end_lng": 85.4357995,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.434489,
+            23.4171837
+          ],
+          [
+            85.4348899,
+            23.417286
+          ],
+          [
+            85.4352116,
+            23.4173653
+          ],
+          [
+            85.4357815,
+            23.4175334
+          ],
+          [
+            85.4358269,
+            23.4175536
+          ],
+          [
+            85.4358531,
+            23.4175838
+          ],
+          [
+            85.4358578,
+            23.4176146
+          ],
+          [
+            85.4357995,
+            23.4177951
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975895038",
+      "properties": {
+        "osm_id": "way/975895038",
+        "osm_url": "https://www.openstreetmap.org/way/975895038",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 166.45,
+        "full_osm_length_m": 503.811,
+        "clipped": true,
+        "near_midpoint": "Hostel 5",
+        "landmark_osm_id": "way/360984240",
+        "midpoint_distance_m": 148.1,
+        "start_lat": 23.42010453,
+        "start_lng": 85.43187436,
+        "end_lat": 23.4207773,
+        "end_lng": 85.4332442,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.43187436,
+            23.42010453
+          ],
+          [
+            85.4319008,
+            23.4201155
+          ],
+          [
+            85.4319506,
+            23.4201478
+          ],
+          [
+            85.4320025,
+            23.4202118
+          ],
+          [
+            85.4320532,
+            23.4203173
+          ],
+          [
+            85.4320699,
+            23.4203436
+          ],
+          [
+            85.4320915,
+            23.4203776
+          ],
+          [
+            85.4321388,
+            23.4204226
+          ],
+          [
+            85.4322355,
+            23.4204958
+          ],
+          [
+            85.4323066,
+            23.4205358
+          ],
+          [
+            85.4323836,
+            23.4205697
+          ],
+          [
+            85.4325177,
+            23.4206093
+          ],
+          [
+            85.4332442,
+            23.4207773
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975900906",
+      "properties": {
+        "osm_id": "way/975900906",
+        "osm_url": "https://www.openstreetmap.org/way/975900906",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 165.239,
+        "full_osm_length_m": 165.239,
+        "clipped": false,
+        "near_midpoint": "Hostel 9",
+        "landmark_osm_id": "relation/5373880",
+        "midpoint_distance_m": 18.5,
+        "start_lat": 23.4160489,
+        "start_lng": 85.4432215,
+        "end_lat": 23.4164993,
+        "end_lng": 85.4447628,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4432215,
+            23.4160489
+          ],
+          [
+            85.4441124,
+            23.4163122
+          ],
+          [
+            85.4447628,
+            23.4164993
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/425598196",
+      "properties": {
+        "osm_id": "way/425598196",
+        "osm_url": "https://www.openstreetmap.org/way/425598196",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 163.752,
+        "full_osm_length_m": 163.752,
+        "clipped": false,
+        "near_midpoint": "Hostel 9",
+        "landmark_osm_id": "relation/5373880",
+        "midpoint_distance_m": 56.8,
+        "start_lat": 23.4159188,
+        "start_lng": 85.4428003,
+        "end_lat": 23.4172709,
+        "end_lng": 85.4432678,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4428003,
+            23.4159188
+          ],
+          [
+            85.4427766,
+            23.4162578
+          ],
+          [
+            85.4427828,
+            23.4164405
+          ],
+          [
+            85.4428087,
+            23.4165702
+          ],
+          [
+            85.4428522,
+            23.4166935
+          ],
+          [
+            85.4429582,
+            23.4168766
+          ],
+          [
+            85.4432678,
+            23.4172709
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975908585",
+      "properties": {
+        "osm_id": "way/975908585",
+        "osm_url": "https://www.openstreetmap.org/way/975908585",
+        "layer": "road",
+        "name": null,
+        "highway": "track",
+        "length_m": 160.528,
+        "full_osm_length_m": 160.528,
+        "clipped": false,
+        "near_midpoint": "NCC Shooting Range",
+        "landmark_osm_id": "way/518545333",
+        "midpoint_distance_m": 72.6,
+        "start_lat": 23.4104549,
+        "start_lng": 85.4420125,
+        "end_lat": 23.4094656,
+        "end_lng": 85.4427431,
+        "surface": "unpaved",
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4420125,
+            23.4104549
+          ],
+          [
+            85.4421663,
+            23.4095936
+          ],
+          [
+            85.4421824,
+            23.4095493
+          ],
+          [
+            85.4422119,
+            23.4095271
+          ],
+          [
+            85.4422575,
+            23.4095148
+          ],
+          [
+            85.4427431,
+            23.4094656
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326477397",
+      "properties": {
+        "osm_id": "way/326477397",
+        "osm_url": "https://www.openstreetmap.org/way/326477397",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 156.432,
+        "full_osm_length_m": 156.432,
+        "clipped": false,
+        "near_midpoint": "Hostel 8",
+        "landmark_osm_id": "relation/5373879",
+        "midpoint_distance_m": 22.2,
+        "start_lat": 23.4152462,
+        "start_lng": 85.4404051,
+        "end_lat": 23.4156591,
+        "end_lng": 85.4418688,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4404051,
+            23.4152462
+          ],
+          [
+            85.4418688,
+            23.4156591
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326476232",
+      "properties": {
+        "osm_id": "way/326476232",
+        "osm_url": "https://www.openstreetmap.org/way/326476232",
+        "layer": "road",
+        "name": null,
+        "highway": "track",
+        "length_m": 153.538,
+        "full_osm_length_m": 153.538,
+        "clipped": false,
+        "near_midpoint": "Hostel 4",
+        "landmark_osm_id": "way/360852048",
+        "midpoint_distance_m": 76.4,
+        "start_lat": 23.4173038,
+        "start_lng": 85.4365638,
+        "end_lat": 23.4165532,
+        "end_lng": 85.4375957,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4365638,
+            23.4173038
+          ],
+          [
+            85.4368021,
+            23.4172797
+          ],
+          [
+            85.4368878,
+            23.4171629
+          ],
+          [
+            85.43708,
+            23.4171338
+          ],
+          [
+            85.4371893,
+            23.416979
+          ],
+          [
+            85.437304,
+            23.4169345
+          ],
+          [
+            85.4374866,
+            23.4169092
+          ],
+          [
+            85.4375571,
+            23.416781
+          ],
+          [
+            85.4375957,
+            23.4165532
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326476718",
+      "properties": {
+        "osm_id": "way/326476718",
+        "osm_url": "https://www.openstreetmap.org/way/326476718",
+        "layer": "road",
+        "name": null,
+        "highway": "track",
+        "length_m": 152.483,
+        "full_osm_length_m": 152.483,
+        "clipped": false,
+        "near_midpoint": "Lower Lawn",
+        "landmark_osm_id": "way/326476751",
+        "midpoint_distance_m": 80.2,
+        "start_lat": 23.4176583,
+        "start_lng": 85.4370278,
+        "end_lat": 23.416596,
+        "end_lng": 85.4377248,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4370278,
+            23.4176583
+          ],
+          [
+            85.4371854,
+            23.4174551
+          ],
+          [
+            85.437371,
+            23.4173153
+          ],
+          [
+            85.4375234,
+            23.4171916
+          ],
+          [
+            85.4376604,
+            23.4170963
+          ],
+          [
+            85.437751,
+            23.416995
+          ],
+          [
+            85.4378216,
+            23.4168653
+          ],
+          [
+            85.4377248,
+            23.416596
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975900905",
+      "properties": {
+        "osm_id": "way/975900905",
+        "osm_url": "https://www.openstreetmap.org/way/975900905",
+        "layer": "road",
+        "name": null,
+        "highway": "service",
+        "length_m": 146.571,
+        "full_osm_length_m": 146.571,
+        "clipped": false,
+        "near_midpoint": "Shiv Mandir",
+        "landmark_osm_id": "way/1235588985",
+        "midpoint_distance_m": 98.5,
+        "start_lat": 23.4129667,
+        "start_lng": 85.4442907,
+        "end_lat": 23.4116933,
+        "end_lng": 85.4446813,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4442907,
+            23.4129667
+          ],
+          [
+            85.4446813,
+            23.4116933
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975900903",
+      "properties": {
+        "osm_id": "way/975900903",
+        "osm_url": "https://www.openstreetmap.org/way/975900903",
+        "layer": "road",
+        "name": null,
+        "highway": "service",
+        "length_m": 140.916,
+        "full_osm_length_m": 140.916,
+        "clipped": false,
+        "near_midpoint": "Hostel 11",
+        "landmark_osm_id": "way/360984237",
+        "midpoint_distance_m": 8.2,
+        "start_lat": 23.4189856,
+        "start_lng": 85.4359927,
+        "end_lat": 23.4184472,
+        "end_lng": 85.4347978,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4359927,
+            23.4189856
+          ],
+          [
+            85.435878,
+            23.4189401
+          ],
+          [
+            85.435845,
+            23.4189232
+          ],
+          [
+            85.4358154,
+            23.4188958
+          ],
+          [
+            85.4357871,
+            23.4188601
+          ],
+          [
+            85.4356895,
+            23.4187192
+          ],
+          [
+            85.43567,
+            23.4187001
+          ],
+          [
+            85.4356388,
+            23.4186789
+          ],
+          [
+            85.4355962,
+            23.4186626
+          ],
+          [
+            85.4347978,
+            23.4184472
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326475906",
+      "properties": {
+        "osm_id": "way/326475906",
+        "osm_url": "https://www.openstreetmap.org/way/326475906",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 139.686,
+        "full_osm_length_m": 139.686,
+        "clipped": false,
+        "near_midpoint": "Hostel 2",
+        "landmark_osm_id": "way/360852053",
+        "midpoint_distance_m": 11.4,
+        "start_lat": 23.4148242,
+        "start_lng": 85.4388626,
+        "end_lat": 23.4144186,
+        "end_lng": 85.4375685,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4388626,
+            23.4148242
+          ],
+          [
+            85.4385235,
+            23.4147179
+          ],
+          [
+            85.4375685,
+            23.4144186
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975910781",
+      "properties": {
+        "osm_id": "way/975910781",
+        "osm_url": "https://www.openstreetmap.org/way/975910781",
+        "layer": "road",
+        "name": null,
+        "highway": "track",
+        "length_m": 138.242,
+        "full_osm_length_m": 138.242,
+        "clipped": false,
+        "near_midpoint": "Hostel 5",
+        "landmark_osm_id": "way/360984240",
+        "midpoint_distance_m": 157.9,
+        "start_lat": 23.4203436,
+        "start_lng": 85.4320699,
+        "end_lat": 23.4214383,
+        "end_lng": 85.4325424,
+        "surface": "unpaved",
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4320699,
+            23.4203436
+          ],
+          [
+            85.4321015,
+            23.4206309
+          ],
+          [
+            85.4321149,
+            23.4207109
+          ],
+          [
+            85.4321337,
+            23.4207786
+          ],
+          [
+            85.4321551,
+            23.4208389
+          ],
+          [
+            85.4321806,
+            23.4208894
+          ],
+          [
+            85.4322235,
+            23.4209423
+          ],
+          [
+            85.432312,
+            23.421037
+          ],
+          [
+            85.4323402,
+            23.4210826
+          ],
+          [
+            85.432367,
+            23.4211404
+          ],
+          [
+            85.4323831,
+            23.421197
+          ],
+          [
+            85.4323912,
+            23.4212425
+          ],
+          [
+            85.4323965,
+            23.4213065
+          ],
+          [
+            85.4323965,
+            23.421341
+          ],
+          [
+            85.4324059,
+            23.4213754
+          ],
+          [
+            85.4324247,
+            23.4213976
+          ],
+          [
+            85.4325424,
+            23.4214383
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326475905",
+      "properties": {
+        "osm_id": "way/326475905",
+        "osm_url": "https://www.openstreetmap.org/way/326475905",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 127.351,
+        "full_osm_length_m": 127.351,
+        "clipped": false,
+        "near_midpoint": "Hostel 1",
+        "landmark_osm_id": "way/360852044",
+        "midpoint_distance_m": 13.9,
+        "start_lat": 23.4149107,
+        "start_lng": 85.4392135,
+        "end_lat": 23.4152462,
+        "end_lng": 85.4404051,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4392135,
+            23.4149107
+          ],
+          [
+            85.43954,
+            23.4150121
+          ],
+          [
+            85.4404051,
+            23.4152462
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1545878913",
+      "properties": {
+        "osm_id": "way/1545878913",
+        "osm_url": "https://www.openstreetmap.org/way/1545878913",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 113.176,
+        "full_osm_length_m": 113.176,
+        "clipped": false,
+        "near_midpoint": "Upper Lawn",
+        "landmark_osm_id": "way/326476719",
+        "midpoint_distance_m": 7.2,
+        "start_lat": 23.4148242,
+        "start_lng": 85.4388626,
+        "end_lat": 23.4148242,
+        "end_lng": 85.4388626,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4388626,
+            23.4148242
+          ],
+          [
+            85.4388626,
+            23.4148774
+          ],
+          [
+            85.4388826,
+            23.4149387
+          ],
+          [
+            85.4389233,
+            23.414987
+          ],
+          [
+            85.4389867,
+            23.415014
+          ],
+          [
+            85.4390394,
+            23.4150207
+          ],
+          [
+            85.4391028,
+            23.4150121
+          ],
+          [
+            85.4391621,
+            23.414984
+          ],
+          [
+            85.4392042,
+            23.4149362
+          ],
+          [
+            85.4392135,
+            23.4149107
+          ],
+          [
+            85.4392222,
+            23.4148872
+          ],
+          [
+            85.4392088,
+            23.4148205
+          ],
+          [
+            85.4391828,
+            23.414763
+          ],
+          [
+            85.4391241,
+            23.4147183
+          ],
+          [
+            85.4390501,
+            23.4147011
+          ],
+          [
+            85.438982,
+            23.4147128
+          ],
+          [
+            85.4389246,
+            23.4147421
+          ],
+          [
+            85.4388893,
+            23.4147789
+          ],
+          [
+            85.4388626,
+            23.4148242
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326477398",
+      "properties": {
+        "osm_id": "way/326477398",
+        "osm_url": "https://www.openstreetmap.org/way/326477398",
+        "layer": "road",
+        "name": null,
+        "highway": "track",
+        "length_m": 108.857,
+        "full_osm_length_m": 108.857,
+        "clipped": false,
+        "near_midpoint": "Hostel 10",
+        "landmark_osm_id": "way/360984236",
+        "midpoint_distance_m": 128.6,
+        "start_lat": 23.4199362,
+        "start_lng": 85.4356729,
+        "end_lat": 23.4206452,
+        "end_lng": 85.4363757,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4356729,
+            23.4199362
+          ],
+          [
+            85.4359149,
+            23.4201014
+          ],
+          [
+            85.4360248,
+            23.4201864
+          ],
+          [
+            85.4361361,
+            23.4202787
+          ],
+          [
+            85.4362387,
+            23.4203848
+          ],
+          [
+            85.4363041,
+            23.4204682
+          ],
+          [
+            85.4363364,
+            23.4205271
+          ],
+          [
+            85.4363757,
+            23.4206452
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975889118",
+      "properties": {
+        "osm_id": "way/975889118",
+        "osm_url": "https://www.openstreetmap.org/way/975889118",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 102.522,
+        "full_osm_length_m": 102.522,
+        "clipped": false,
+        "near_midpoint": "Hostel 2",
+        "landmark_osm_id": "way/360852053",
+        "midpoint_distance_m": 23.2,
+        "start_lat": 23.4127913,
+        "start_lng": 85.4391335,
+        "end_lat": 23.4125329,
+        "end_lng": 85.4381703,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4391335,
+            23.4127913
+          ],
+          [
+            85.4381703,
+            23.4125329
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975908584",
+      "properties": {
+        "osm_id": "way/975908584",
+        "osm_url": "https://www.openstreetmap.org/way/975908584",
+        "layer": "road",
+        "name": null,
+        "highway": "track",
+        "length_m": 101.893,
+        "full_osm_length_m": 101.893,
+        "clipped": false,
+        "near_midpoint": "OC",
+        "landmark_osm_id": "relation/5373905",
+        "midpoint_distance_m": 192.5,
+        "start_lat": 23.425219,
+        "start_lng": 85.4411309,
+        "end_lat": 23.4259358,
+        "end_lng": 85.4405494,
+        "surface": "unpaved",
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4411309,
+            23.425219
+          ],
+          [
+            85.4409834,
+            23.4253967
+          ],
+          [
+            85.4409264,
+            23.4254406
+          ],
+          [
+            85.4408601,
+            23.4254773
+          ],
+          [
+            85.4407877,
+            23.425524
+          ],
+          [
+            85.4407384,
+            23.4255678
+          ],
+          [
+            85.4406999,
+            23.4256258
+          ],
+          [
+            85.4406737,
+            23.4257078
+          ],
+          [
+            85.4406537,
+            23.4257728
+          ],
+          [
+            85.4406305,
+            23.4258265
+          ],
+          [
+            85.4406028,
+            23.4258718
+          ],
+          [
+            85.4405494,
+            23.4259358
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975895037",
+      "properties": {
+        "osm_id": "way/975895037",
+        "osm_url": "https://www.openstreetmap.org/way/975895037",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 95.088,
+        "full_osm_length_m": 95.088,
+        "clipped": false,
+        "near_midpoint": "Hostel 7",
+        "landmark_osm_id": "way/360984205",
+        "midpoint_distance_m": 23.6,
+        "start_lat": 23.4234355,
+        "start_lng": 85.4319048,
+        "end_lat": 23.4236632,
+        "end_lng": 85.4328019,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4319048,
+            23.4234355
+          ],
+          [
+            85.4328019,
+            23.4236632
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326477557",
+      "properties": {
+        "osm_id": "way/326477557",
+        "osm_url": "https://www.openstreetmap.org/way/326477557",
+        "layer": "road",
+        "name": null,
+        "highway": "track",
+        "length_m": 92.431,
+        "full_osm_length_m": 92.431,
+        "clipped": false,
+        "near_midpoint": "GP Birla Auditorium",
+        "landmark_osm_id": "way/317325970",
+        "midpoint_distance_m": 37.2,
+        "start_lat": 23.4228266,
+        "start_lng": 85.4376448,
+        "end_lat": 23.4233276,
+        "end_lng": 85.4383457,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4376448,
+            23.4228266
+          ],
+          [
+            85.4378743,
+            23.4230767
+          ],
+          [
+            85.4379496,
+            23.4231453
+          ],
+          [
+            85.4380328,
+            23.423194
+          ],
+          [
+            85.4381659,
+            23.4232561
+          ],
+          [
+            85.4383457,
+            23.4233276
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326467400",
+      "properties": {
+        "osm_id": "way/326467400",
+        "osm_url": "https://www.openstreetmap.org/way/326467400",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 74.912,
+        "full_osm_length_m": 74.912,
+        "clipped": false,
+        "near_midpoint": "Hostel 5",
+        "landmark_osm_id": "way/360984240",
+        "midpoint_distance_m": 14.8,
+        "start_lat": 23.420468,
+        "start_lng": 85.4346704,
+        "end_lat": 23.4210639,
+        "end_lng": 85.4344837,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4346704,
+            23.420468
+          ],
+          [
+            85.4347196,
+            23.4205345
+          ],
+          [
+            85.4347376,
+            23.4205745
+          ],
+          [
+            85.4346461,
+            23.420862
+          ],
+          [
+            85.4346167,
+            23.4209179
+          ],
+          [
+            85.4345659,
+            23.42097
+          ],
+          [
+            85.4344837,
+            23.4210639
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/425598195",
+      "properties": {
+        "osm_id": "way/425598195",
+        "osm_url": "https://www.openstreetmap.org/way/425598195",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 66.094,
+        "full_osm_length_m": 66.094,
+        "clipped": false,
+        "near_midpoint": "Inner Park",
+        "landmark_osm_id": "way/1235588986",
+        "midpoint_distance_m": 35.4,
+        "start_lat": 23.4143161,
+        "start_lng": 85.4445742,
+        "end_lat": 23.4148893,
+        "end_lng": 85.4443942,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4445742,
+            23.4143161
+          ],
+          [
+            85.4443942,
+            23.4148893
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975900901",
+      "properties": {
+        "osm_id": "way/975900901",
+        "osm_url": "https://www.openstreetmap.org/way/975900901",
+        "layer": "road",
+        "name": null,
+        "highway": "service",
+        "length_m": 58.699,
+        "full_osm_length_m": 58.699,
+        "clipped": false,
+        "near_midpoint": "Hostel 10",
+        "landmark_osm_id": "way/360984236",
+        "midpoint_distance_m": 33.4,
+        "start_lat": 23.4193493,
+        "start_lng": 85.4358726,
+        "end_lat": 23.4191745,
+        "end_lng": 85.4353304,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4358726,
+            23.4193493
+          ],
+          [
+            85.4353304,
+            23.4191745
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975900908",
+      "properties": {
+        "osm_id": "way/975900908",
+        "osm_url": "https://www.openstreetmap.org/way/975900908",
+        "layer": "road",
+        "name": null,
+        "highway": "track",
+        "length_m": 57.536,
+        "full_osm_length_m": 193.804,
+        "clipped": true,
+        "near_midpoint": "BIT Playground",
+        "landmark_osm_id": "way/317325969",
+        "midpoint_distance_m": 97.7,
+        "start_lat": 23.42810841,
+        "start_lng": 85.43503258,
+        "end_lat": 23.4276244,
+        "end_lng": 85.4351142,
+        "surface": "unpaved",
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.43503258,
+            23.42810841
+          ],
+          [
+            85.4350178,
+            23.4280317
+          ],
+          [
+            85.4350107,
+            23.4280008
+          ],
+          [
+            85.4350125,
+            23.42797
+          ],
+          [
+            85.4350302,
+            23.427944
+          ],
+          [
+            85.4350567,
+            23.4279245
+          ],
+          [
+            85.4350868,
+            23.4279017
+          ],
+          [
+            85.4351063,
+            23.4278595
+          ],
+          [
+            85.4351116,
+            23.4278141
+          ],
+          [
+            85.4351142,
+            23.4276244
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975900909",
+      "properties": {
+        "osm_id": "way/975900909",
+        "osm_url": "https://www.openstreetmap.org/way/975900909",
+        "layer": "road",
+        "name": null,
+        "highway": "service",
+        "length_m": 53.085,
+        "full_osm_length_m": 53.085,
+        "clipped": false,
+        "near_midpoint": "BIT Playground",
+        "landmark_osm_id": "way/317325969",
+        "midpoint_distance_m": 113.5,
+        "start_lat": 23.4269742,
+        "start_lng": 85.435271,
+        "end_lat": 23.4270725,
+        "end_lng": 85.4357794,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.435271,
+            23.4269742
+          ],
+          [
+            85.4357794,
+            23.4270725
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/975900902",
+      "properties": {
+        "osm_id": "way/975900902",
+        "osm_url": "https://www.openstreetmap.org/way/975900902",
+        "layer": "road",
+        "name": null,
+        "highway": "service",
+        "length_m": 46.253,
+        "full_osm_length_m": 46.253,
+        "clipped": false,
+        "near_midpoint": "Hostel 11",
+        "landmark_osm_id": "way/360984237",
+        "midpoint_distance_m": 26.5,
+        "start_lat": 23.4182175,
+        "start_lng": 85.4362527,
+        "end_lat": 23.4180913,
+        "end_lng": 85.4358213,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4362527,
+            23.4182175
+          ],
+          [
+            85.4358213,
+            23.4180913
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326475729",
+      "properties": {
+        "osm_id": "way/326475729",
+        "osm_url": "https://www.openstreetmap.org/way/326475729",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 43.309,
+        "full_osm_length_m": 43.309,
+        "clipped": false,
+        "near_midpoint": "Hostel 6",
+        "landmark_osm_id": "way/360984203",
+        "midpoint_distance_m": 17.2,
+        "start_lat": 23.4229859,
+        "start_lng": 85.4333487,
+        "end_lat": 23.4226691,
+        "end_lng": 85.4334671,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4333487,
+            23.4229859
+          ],
+          [
+            85.433437,
+            23.4229295
+          ],
+          [
+            85.4334704,
+            23.422889
+          ],
+          [
+            85.4335185,
+            23.4227728
+          ],
+          [
+            85.4335083,
+            23.4227228
+          ],
+          [
+            85.4334671,
+            23.4226691
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/326475853",
+      "properties": {
+        "osm_id": "way/326475853",
+        "osm_url": "https://www.openstreetmap.org/way/326475853",
+        "layer": "road",
+        "name": null,
+        "highway": "residential",
+        "length_m": 42.632,
+        "full_osm_length_m": 42.632,
+        "clipped": false,
+        "near_midpoint": "Hostel 7",
+        "landmark_osm_id": "way/360984205",
+        "midpoint_distance_m": 14.8,
+        "start_lat": 23.424807,
+        "start_lng": 85.4324168,
+        "end_lat": 23.4244708,
+        "end_lng": 85.4325278,
+        "surface": null,
+        "lit": null,
+        "has_cctv": null,
+        "has_guard": null,
+        "lighting": null,
+        "crowd_day": null,
+        "crowd_night": null,
+        "zone_day": null,
+        "zone_night": null,
+        "surveyed_at": null,
+        "notes": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.4324168,
+            23.424807
+          ],
+          [
+            85.432497,
+            23.4247314
+          ],
+          [
+            85.4325262,
+            23.4246994
+          ],
+          [
+            85.4325571,
+            23.4246057
+          ],
+          [
+            85.4325556,
+            23.4245424
+          ],
+          [
+            85.4325278,
+            23.4244708
+          ]
+        ]
+      }
+    }
+  ]
+}
