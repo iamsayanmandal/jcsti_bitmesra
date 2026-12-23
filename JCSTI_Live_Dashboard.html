@@ -515,12 +515,17 @@
         <span class="status-pill"><span id="fsDot" class="dot"></span><span id="fsText">Firestore: Connecting</span></span>
 
         <div class="device-group">
-          <label for="deviceIdInput">Device</label>
-          <input id="deviceIdInput" type="text" value="VG_001" />
+          <label for="deviceIdInput">Phone</label>
+          <input id="deviceIdInput" type="text" list="phoneModelsList" value="VG_001" style="width:120px;" />
+          <datalist id="phoneModelsList"></datalist>
+        </div>
+        <div class="device-group">
+          <label for="healthDeviceIdInput">Health</label>
+          <input id="healthDeviceIdInput" type="text" value="VG_001" style="width:70px;" />
         </div>
         <div class="device-group">
           <label for="hwDeviceIdInput">Activity</label>
-          <input id="hwDeviceIdInput" type="text" value="ACT_001" />
+          <input id="hwDeviceIdInput" type="text" value="ACT_001" style="width:70px;" />
         </div>
 
         <button class="btn btn-outline" id="sirenBtn" title="Toggle emergency audio siren">Siren: OFF</button>
@@ -841,6 +846,7 @@
     const trailPolyline = L.polyline([], { color: "#2563eb", weight: 4, opacity: 0.75 }).addTo(map);
     let lastCoords = null;
     let currentDeviceId = "VG_001";
+    let currentHealthId = "VG_001";
     let currentHwId = "ACT_001";
 
     function zoneColor(zone) {
@@ -1226,17 +1232,17 @@
         if (isOnline) {
           wifiBadge.className = "badge GREEN";
           wifiBadge.textContent = "ONLINE • WiFi OK";
-          netLabel.textContent = `${currentDeviceId} Internet: Connected`;
+          netLabel.textContent = `${currentHealthId} Internet: Connected`;
           netLabel.style.color = "#15803d";
           rtdbDot.className = "dot live";
-          rtdbText.textContent = `RTDB ${currentDeviceId}: Online (${ageSec}s)`;
+          rtdbText.textContent = `RTDB ${currentHealthId}: Online (${ageSec}s)`;
         } else {
           wifiBadge.className = "badge RED";
           wifiBadge.textContent = wifiFlag === false ? "OFFLINE • WiFi Lost" : "OFFLINE • Stale";
-          netLabel.textContent = `${currentDeviceId} Internet: Disconnected / Offline`;
+          netLabel.textContent = `${currentHealthId} Internet: Disconnected / Offline`;
           netLabel.style.color = "#b91c1c";
           rtdbDot.className = "dot err";
-          rtdbText.textContent = `RTDB ${currentDeviceId}: Offline`;
+          rtdbText.textContent = `RTDB ${currentHealthId}: Offline`;
         }
         lastActEl.textContent = vgLastActiveMs
           ? `Last Active: ${fmtEpochMs(vgLastActiveMs)} (${fmtAge(vgLastActiveMs)})`
@@ -1295,7 +1301,7 @@
       }
 
       document.getElementById("rtdbSub").textContent =
-        `Health (${currentDeviceId}): ${fmtEpochMs(vgLastActiveMs)} • Motion: ${currentHwId}`;
+        `Health (${currentHealthId}): ${fmtEpochMs(vgLastActiveMs)} • Motion: ${currentHwId}`;
       updateConnectivityUI();
       updateFallBanner();
       updateFusionMonitor();
@@ -1437,8 +1443,9 @@
     let rtdbVgRef = null;
     let rtdbActRef = null;
 
-    function attachListeners(rawLocId, rawActId) {
+    function attachListeners(rawLocId, rawHealthId, rawActId) {
       currentDeviceId = (rawLocId || "VG_001").trim() || "VG_001";
+      currentHealthId = (rawHealthId || "VG_001").trim() || "VG_001";
       currentHwId = (rawActId || "ACT_001").trim() || "ACT_001";
       fallLatched = false;
       fallDetectedAtMs = null;
@@ -1455,23 +1462,23 @@
       if (rtdbVgRef) { rtdbVgRef.off(); rtdbVgRef = null; }
       if (rtdbActRef) { rtdbActRef.off(); rtdbActRef = null; }
 
-      document.getElementById("vgLbl").textContent = currentDeviceId;
+      document.getElementById("vgLbl").textContent = currentHealthId;
       document.getElementById("actLbl").textContent = currentHwId;
-      document.getElementById("rtdbSub").textContent = `Listening to devices/${currentDeviceId}/current & devices/${currentHwId}/current`;
+      document.getElementById("rtdbSub").textContent = `Listening to devices/${currentHealthId}/current & devices/${currentHwId}/current`;
       document.getElementById("mapSub").textContent = `Listening to Firestore devices/${currentDeviceId}...`;
 
-      // 1. RTDB VG_001 Health & Stress Vitals
-      rtdbVgRef = rtdb.ref(`devices/${currentDeviceId}/current`);
+      // 1. RTDB Health & Stress Vitals
+      rtdbVgRef = rtdb.ref(`devices/${currentHealthId}/current`);
       rtdbVgRef.on(
         "value",
         (snap) => {
           document.getElementById("rtdbDot").className = "dot live";
-          document.getElementById("rtdbText").textContent = `RTDB: ${currentDeviceId}`;
+          document.getElementById("rtdbText").textContent = `RTDB: ${currentHealthId}`;
           if (snap.exists()) renderRtdbVgHealth(snap.val());
         },
         (err) => {
           document.getElementById("rtdbDot").className = "dot err";
-          document.getElementById("rtdbText").textContent = "RTDB VG Error";
+          document.getElementById("rtdbText").textContent = "RTDB Health Error";
           console.error(err);
         }
       );
@@ -1542,7 +1549,7 @@
       try {
         map.invalidateSize();
         const [vgSnap, actSnap, docSnap, histSnap, alertSnap] = await Promise.all([
-          rtdb.ref(`devices/${currentDeviceId}/current`).once("value"),
+          rtdb.ref(`devices/${currentHealthId}/current`).once("value"),
           rtdb.ref(`devices/${currentHwId}/current`).once("value"),
           db.collection("devices").doc(currentDeviceId).get({ source: "server" }),
           db.collection("devices").doc(currentDeviceId).collection("location_history")
@@ -1568,9 +1575,35 @@
       }
     }
 
+    // Auto-discover any smartphone model sending to Firestore and auto-select newest on initial load
+    let autoPickedNewest = false;
+    db.collection("devices").onSnapshot((qs) => {
+      const dl = document.getElementById("phoneModelsList");
+      if (!dl) return;
+      const list = [];
+      qs.forEach((d) => {
+        const data = d.data() || {};
+        list.push({ id: d.id, updated: Number(data.updated_at_ms || 0) });
+      });
+      list.sort((a, b) => b.updated - a.updated);
+      dl.innerHTML = list.map((x) => `<option value="${escapeHtml(x.id)}"></option>`).join("");
+      if (!autoPickedNewest && list.length > 0 && list[0].id !== currentDeviceId) {
+        autoPickedNewest = true;
+        document.getElementById("deviceIdInput").value = list[0].id;
+        attachListeners(
+          list[0].id,
+          document.getElementById("healthDeviceIdInput").value,
+          document.getElementById("hwDeviceIdInput").value
+        );
+      } else {
+        autoPickedNewest = true;
+      }
+    });
+
     document.getElementById("connectBtn").addEventListener("click", () => {
       attachListeners(
         document.getElementById("deviceIdInput").value,
+        document.getElementById("healthDeviceIdInput").value,
         document.getElementById("hwDeviceIdInput").value
       );
     });
@@ -1684,7 +1717,7 @@
       }
     });
 
-    attachListeners("VG_001", "ACT_001");
+    attachListeners("VG_001", "VG_001", "ACT_001");
     setInterval(updateConnectivityUI, 1000);
   </script>
 </body>

@@ -88,6 +88,8 @@ class MainActivity : AppCompatActivity() {
         tvStatusBadge = findViewById(R.id.tvStatusBadge)
         tvResultDetails = findViewById(R.id.tvResultDetails)
 
+        etDeviceId.setText(TelemetryClient.getDefaultDeviceId())
+
         locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
         requestPermissionsAndGps()
 
@@ -115,7 +117,10 @@ class MainActivity : AppCompatActivity() {
         swAutoSend.setOnCheckedChangeListener { _, isChecked ->
             val svcIntent = Intent(this, LocationTrackingService::class.java).apply {
                 putExtra(LocationTrackingService.EXTRA_SERVER_URL, etServerUrl.text.toString().trim())
-                putExtra(LocationTrackingService.EXTRA_DEVICE_ID, etDeviceId.text.toString().trim().ifEmpty { "VG_001" })
+                putExtra(
+                    LocationTrackingService.EXTRA_DEVICE_ID,
+                    etDeviceId.text.toString().trim().ifEmpty { TelemetryClient.getDefaultDeviceId() }
+                )
             }
             if (isChecked) {
                 if (!hasLocationPermission()) {
@@ -325,7 +330,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun sendCoordsToCloud(lat: Double, lng: Double, fallFlag: Int) {
         val baseUrl = etServerUrl.text.toString().trim().trimEnd('/')
-        val deviceId = etDeviceId.text.toString().trim().ifEmpty { "VG_001" }
+        val deviceId = etDeviceId.text.toString().trim().ifEmpty { TelemetryClient.getDefaultDeviceId() }
         val banner = if (fallFlag == 1) "SENDING SOS EMERGENCY..." else "SENDING GPS..."
 
         setCardState("#E0F2FE", "#0369A1", banner, "Lat: %.6f, Lng: %.6f\nWaiting for Cloud ML & Firestore...".format(lat, lng))

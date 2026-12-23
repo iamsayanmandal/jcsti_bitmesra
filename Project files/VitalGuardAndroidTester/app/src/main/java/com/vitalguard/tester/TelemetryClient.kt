@@ -13,6 +13,18 @@ import java.net.URL
 
 object TelemetryClient {
 
+    fun getDefaultDeviceId(): String {
+        val mfg = (Build.MANUFACTURER ?: "").trim()
+        val model = (Build.MODEL ?: "").trim()
+        val raw = when {
+            model.isEmpty() -> "VG_001"
+            mfg.isNotEmpty() && !model.startsWith(mfg, ignoreCase = true) -> "${mfg}_${model}"
+            else -> model
+        }
+        val cleaned = raw.replace(Regex("[^A-Za-z0-9_.-]+"), "_").trim('_')
+        return cleaned.ifEmpty { "VG_001" }
+    }
+
     fun httpPostJson(urlStr: String, body: JSONObject): Pair<Int, String> {
         val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"

@@ -37,7 +37,7 @@ class LocationTrackingService : Service() {
     private lateinit var locationManager: LocationManager
     private val handler = Handler(Looper.getMainLooper())
     private var serverUrl: String = "https://iamsayanmandal-jcsti.hf.space"
-    private var deviceId: String = "VG_001"
+    private var deviceId: String = TelemetryClient.getDefaultDeviceId()
     private var lastLat: Double? = null
     private var lastLng: Double? = null
     private var lastProvider: String = "gps"

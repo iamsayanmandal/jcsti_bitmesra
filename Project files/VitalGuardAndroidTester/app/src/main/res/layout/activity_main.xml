@@ -52,7 +52,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Device ID"
+            android:text="Device ID (Auto Phone Model)"
             android:textColor="#334155"
             android:textStyle="bold" />
 
@@ -60,7 +60,7 @@
             android:id="@+id/etDeviceId"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="VG_001"
+            android:hint="Auto phone model ID"
             android:textColor="#0F172A" />
 
         <TextView
