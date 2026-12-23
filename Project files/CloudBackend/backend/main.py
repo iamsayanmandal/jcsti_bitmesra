@@ -238,6 +238,10 @@ def health():
         "active_devices": len(device_state),
         "schedules_configured": sum(len(v) for v in device_schedules.values()),
         "firebase_connected": firebase.enabled,
+        "firebase_mode": firebase.mode,
+        "firebase_project": firebase.project_id,
+        "firebase_last_sync_ok": firebase.last_sync_ok,
+        "firebase_last_error": firebase.last_error,
     }
 
 
@@ -314,9 +318,51 @@ def create_zone(payload: ZoneCreateIn):
     return {"status": "saved", "zone": zone_obj}
 
 
+def _campus_rows_as_zones() -> List[Dict]:
+    if not campus_engine.enabled:
+        return []
+    label_map = {"GREEN": 0, "YELLOW": 1, "RED": 2}
+    light_map = {"dark": 0.1, "moderate": 0.5, "bright": 0.95}
+    crowd_map = {"sunsan": 0.05, "low": 0.25, "medium": 0.55, "high": 0.90}
+    out = []
+    for r in campus_engine.rows:
+        zd = str(r.get("zone_day", "Yellow")).upper()
+        zn = str(r.get("zone_night", zd)).upper()
+        lbl = label_map.get(zd, 1)
+        out.append({
+            "zone_id": r["node_id"],
+            "device_id": None,
+            "name": r["name"],
+            "lat": float(r["lat"]),
+            "lng": float(r["lng"]),
+            "radius_m": int(float(r.get("radius_m", 30))),
+            "label": lbl,
+            "zone": zd,
+            "zone_day": zd,
+            "zone_night": zn,
+            "area_category": f"campus_{r.get('kind', 'spot')}",
+            "crowd_day": crowd_map.get(str(r.get("crowd_day", "medium")).lower(), 0.55),
+            "crowd_night": crowd_map.get(str(r.get("crowd_night", "low")).lower(), 0.25),
+            "lighting_score": light_map.get(str(r.get("lighting", "moderate")).lower(), 0.5),
+            "cctv_available": int(r.get("has_cctv", 0)),
+            "has_guard": int(r.get("has_guard", 0)),
+            "curfew_hour": str(r.get("curfew_hour", "")).strip(),
+            "description": r.get("notes", ""),
+            "source": "bit_mesra_micro_zone",
+        })
+    return out
+
+
 @api_router.get("/zones")
-def list_zones(device_id: Optional[str] = None):
-    zones = zone_index.list_zones(device_id=device_id)
+def list_zones(device_id: Optional[str] = None, dataset: str = "all"):
+    ranchi_zones = zone_index.list_zones(device_id=device_id)
+    ds = (dataset or "all").lower()
+    if ds == "ranchi" or device_id:
+        zones = ranchi_zones
+    elif ds == "campus":
+        zones = _campus_rows_as_zones()
+    else:
+        zones = _campus_rows_as_zones() + ranchi_zones
     return {"count": len(zones), "zones": zones}
 
 
@@ -591,6 +637,8 @@ def receive_telemetry(payload: TelemetryIn):
         "nearest_yellow": nearest_yellow,
         "nearest_red": nearest_red,
         "risk_score": round(smoothed_risk, 3),
+        "buzzer": 1 if final_status == "UNSAFE" else 0,
+        "source": "android_gps_ml",
         "gsr": payload.gsr,
         "activity": payload.activity or ("Falling" if payload.fall_flag else "Monitoring"),
         "alert_triggered": alert_triggered,
@@ -602,7 +650,7 @@ def receive_telemetry(payload: TelemetryIn):
     state["last_ts"] = now
     state["last_status"] = final_status
     state["latest"] = record
-    firebase.log_telemetry(payload.device_id, record)
+    firestore_synced = firebase.log_telemetry(payload.device_id, record)
 
     res_out = {
         "status": final_status,
@@ -624,12 +672,16 @@ def receive_telemetry(payload: TelemetryIn):
         "nearest_red": nearest_red,
         "risk_score": round(smoothed_risk, 3),
         "buzzer": 1 if final_status == "UNSAFE" else 0,
+        "firestore_synced": firestore_synced,
+        "firestore_mode": firebase.mode,
+        "firestore_path": f"devices/{payload.device_id}",
     }
+    fs_tag = "fs=OK" if firestore_synced else "fs=OFFLINE"
     record_api_log(
         "POST /telemetry",
         payload.device_id,
         f"({payload.lat:.5f}, {payload.lng:.5f}) spd={speed_kmh:.1f}",
-        f"{final_status} | {zone_label} | {area_name} | risk={round(smoothed_risk, 3)}",
+        f"{final_status} | {zone_label} | {area_name} | risk={round(smoothed_risk, 3)} | {fs_tag}",
         t0,
     )
     return res_out

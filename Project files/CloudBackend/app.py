@@ -23,7 +23,9 @@ from backend.main import (
     TelemetryIn,
     ZoneCreateIn,
     api_router,
+    campus_engine,
     create_zone,
+    firebase,
     get_api_logs,
     get_schedule,
     receive_telemetry,
@@ -32,6 +34,8 @@ from backend.main import (
 )
 
 ZONE_LABELS = {0: "GREEN", 1: "YELLOW", 2: "RED"}
+_CAMPUS_LIGHT_MAP = {"dark": 0.1, "moderate": 0.5, "bright": 0.95}
+_CAMPUS_CROWD_MAP = {"sunsan": 0.05, "low": 0.25, "medium": 0.55, "high": 0.90}
 
 
 def format_status_html(res: dict) -> str:
@@ -119,29 +123,74 @@ def api_telemetry_json(device_id: str, lat: float, lng: float, gsr: float, fall_
     )
 
 
-def get_saved_zones_df(zone_filter: str = "ALL", search_text: str = ""):
-    zones = zone_index.list_zones()
-    rows = []
+def get_saved_zones_df(
+    dataset_filter: str = "BIT Mesra Campus (138 Micro-Zones)",
+    zone_filter: str = "ALL",
+    search_text: str = "",
+):
     q = (search_text or "").strip().lower()
-    for z in zones:
-        z_name = ZONE_LABELS.get(int(z["label"]), "UNKNOWN")
-        if zone_filter != "ALL" and z_name != zone_filter:
-            continue
-        if q and q not in z["name"].lower() and q not in z["description"].lower():
-            continue
-        rows.append({
-            "Name": z["name"],
-            "Zone": z_name,
-            "Category": z.get("area_category", "area"),
-            "Latitude": round(float(z["lat"]), 6),
-            "Longitude": round(float(z["lng"]), 6),
-            "Radius (m)": int(z["radius_m"]),
-            "Crowd (D/N)": f"{z.get('crowd_day', 0.5)}/{z.get('crowd_night', 0.2)}",
-            "Light": z.get("lighting_score", 0.5),
-            "Device": z.get("device_id") or "Global",
-        })
+    rows = []
+
+    include_campus = dataset_filter != "Ranchi City (671 Zones)"
+    include_ranchi = dataset_filter != "BIT Mesra Campus (138 Micro-Zones)"
+
+    campus_total = len(campus_engine.rows) if campus_engine.enabled else 0
+    ranchi_zones = zone_index.list_zones()
+
+    if include_campus and campus_engine.enabled:
+        for r in campus_engine.rows:
+            zd = str(r.get("zone_day", "Yellow")).upper()
+            zn = str(r.get("zone_night", zd)).upper()
+            if zone_filter != "ALL" and zd != zone_filter and zn != zone_filter:
+                continue
+            name = r["name"]
+            desc = str(r.get("notes", ""))
+            kind = str(r.get("kind", "spot"))
+            if q and q not in name.lower() and q not in desc.lower() and q not in kind.lower() and "mesra" not in q:
+                continue
+            zone_disp = zd if zd == zn else f"{zd} (D) / {zn} (N)"
+            c_d = _CAMPUS_CROWD_MAP.get(str(r.get("crowd_day", "medium")).lower(), 0.55)
+            c_n = _CAMPUS_CROWD_MAP.get(str(r.get("crowd_night", "low")).lower(), 0.25)
+            light = _CAMPUS_LIGHT_MAP.get(str(r.get("lighting", "moderate")).lower(), 0.5)
+            rows.append({
+                "Dataset": "BIT Mesra",
+                "Name": name,
+                "Zone": zone_disp,
+                "Category": f"campus_{kind}",
+                "Latitude": round(float(r["lat"]), 6),
+                "Longitude": round(float(r["lng"]), 6),
+                "Radius (m)": int(float(r.get("radius_m", 30))),
+                "Crowd (D/N)": f"{c_d}/{c_n}",
+                "Light": light,
+                "Device": "Campus Micro-Zone",
+            })
+
+    if include_ranchi:
+        for z in ranchi_zones:
+            z_name = ZONE_LABELS.get(int(z["label"]), "UNKNOWN")
+            if zone_filter != "ALL" and z_name != zone_filter:
+                continue
+            if q and q not in z["name"].lower() and q not in z["description"].lower():
+                continue
+            rows.append({
+                "Dataset": "Ranchi City",
+                "Name": z["name"],
+                "Zone": z_name,
+                "Category": z.get("area_category", "area"),
+                "Latitude": round(float(z["lat"]), 6),
+                "Longitude": round(float(z["lng"]), 6),
+                "Radius (m)": int(z["radius_m"]),
+                "Crowd (D/N)": f"{z.get('crowd_day', 0.5)}/{z.get('crowd_night', 0.2)}",
+                "Light": z.get("lighting_score", 0.5),
+                "Device": z.get("device_id") or "Global",
+            })
+
+    total_in_scope = (campus_total if include_campus else 0) + (len(ranchi_zones) if include_ranchi else 0)
     df = pd.DataFrame(rows)
-    count_msg = f"Showing **{len(rows)}** of **{len(zones)}** saved coordinates/zones."
+    count_msg = (
+        f"Showing **{len(rows)}** of **{total_in_scope}** saved coordinates/zones "
+        f"(BIT Mesra Micro-Zones: **{campus_total}** [25m-140m] | Ranchi City: **{len(ranchi_zones)}** [250m-400m])."
+    )
     return count_msg, df
 
 
@@ -188,18 +237,27 @@ def get_live_monitor():
     devices = data["connected_devices"]
     logs = data["logs"]
 
+    if firebase.last_sync_ok is True:
+        fs_badge = f"Firestore: SYNCED ({firebase.project_id} via {firebase.mode})"
+    elif firebase.last_sync_ok is False:
+        fs_badge = f"Firestore: ERROR ({firebase.last_error})"
+    else:
+        fs_badge = f"Firestore: READY ({firebase.project_id} via {firebase.mode})"
+
     if total > 0:
         conn_html = f"""
         <div style="background:#DCFCE7; border:2px solid #16A34A; border-radius:10px; padding:12px; font-family:sans-serif;">
           <b style="color:#15803D; font-size:15px;">CONNECTION ACTIVE</b>
           <span style="color:#1E293B; margin-left:12px;">Connected Devices: <b>{len(devices)}</b> | Recent Requests Logged: <b>{total}</b></span>
+          <div style="color:#0F172A; font-size:13px; margin-top:4px;"><b>{fs_badge}</b></div>
         </div>
         """
     else:
-        conn_html = """
+        conn_html = f"""
         <div style="background:#FEF3C7; border:2px solid #D97706; border-radius:10px; padding:12px; font-family:sans-serif;">
           <b style="color:#B45309; font-size:15px;">WAITING FOR INCOMING REQUESTS</b>
           <span style="color:#1E293B; margin-left:12px;">Send GPS from the Android App, ESP32-S3, or Tab 1 to see live traffic here.</span>
+          <div style="color:#0F172A; font-size:13px; margin-top:4px;"><b>{fs_badge}</b></div>
         </div>
         """
 
@@ -282,17 +340,27 @@ with gr.Blocks(title="JCSTI Cloud ML") as demo:
 
     with gr.Tab("2. Saved Coordinates & Zones"):
         with gr.Row():
+            dataset_dd = gr.Dropdown(
+                choices=[
+                    "BIT Mesra Campus (138 Micro-Zones)",
+                    "ALL (BIT Mesra + Ranchi)",
+                    "Ranchi City (671 Zones)",
+                ],
+                value="BIT Mesra Campus (138 Micro-Zones)",
+                label="Dataset",
+            )
             filter_dd = gr.Dropdown(choices=["ALL", "GREEN", "YELLOW", "RED"], value="ALL", label="Filter by Zone")
-            search_in = gr.Textbox(label="Search Area / Keyword", placeholder="e.g. Mesra, Ring Road, Dam...")
+            search_in = gr.Textbox(label="Search Area / Keyword", placeholder="e.g. Hostel, Apni Rasoi, Ring Road...")
             refresh_btn = gr.Button("Refresh List")
 
         init_count, init_df = get_saved_zones_df()
         zones_count_md = gr.Markdown(init_count)
         zones_table = gr.Dataframe(value=init_df, interactive=False, wrap=True)
 
-        refresh_btn.click(get_saved_zones_df, inputs=[filter_dd, search_in], outputs=[zones_count_md, zones_table])
-        filter_dd.change(get_saved_zones_df, inputs=[filter_dd, search_in], outputs=[zones_count_md, zones_table])
-        search_in.submit(get_saved_zones_df, inputs=[filter_dd, search_in], outputs=[zones_count_md, zones_table])
+        refresh_btn.click(get_saved_zones_df, inputs=[dataset_dd, filter_dd, search_in], outputs=[zones_count_md, zones_table])
+        dataset_dd.change(get_saved_zones_df, inputs=[dataset_dd, filter_dd, search_in], outputs=[zones_count_md, zones_table])
+        filter_dd.change(get_saved_zones_df, inputs=[dataset_dd, filter_dd, search_in], outputs=[zones_count_md, zones_table])
+        search_in.submit(get_saved_zones_df, inputs=[dataset_dd, filter_dd, search_in], outputs=[zones_count_md, zones_table])
 
     with gr.Tab("3. Add Parent Custom Zone (NLP)"):
         with gr.Row():

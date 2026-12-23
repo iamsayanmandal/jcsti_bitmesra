@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JCSTI Command Dashboard — Real-Time Health &amp; Location Safety</title>
+
+  <!-- Leaflet Map -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+
+  <!-- Firebase Compat SDKs (work via both file:// and http://) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --green-border: #86efac;
+
+      --yellow: #ca8a04;
+      --yellow-soft: #fef9c3;
+      --yellow-border: #fde047;
+
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --red-border: #fca5a5;
+
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.4px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand h1 { font-size: 18px; font-weight: 700; color: var(--text); }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .dot.live { background: var(--green); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18); }
+    .dot.err { background: var(--red); }
+
+    .device-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px 4px 3px 10px;
+      gap: 6px;
+    }
+
+    .device-group label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .device-group input {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      width: 86px;
+      outline: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { background: var(--surface-alt); border-color: #cbd5e1; }
+
+    .btn-refresh {
+      background: #ecfeff;
+      border-color: #a5f3fc;
+      color: #0e7490;
+    }
+    .btn-refresh:hover { background: #cffafe; }
+    .btn-refresh.spinning svg { animation: spin 0.7s linear infinite; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Main Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 18px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title { font-size: 15px; font-weight: 700; color: var(--text); }
+    .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .map-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .coords-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: #334155;
+    }
+
+    #map {
+      width: 100%;
+      height: 430px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #e2e8f0;
+      z-index: 1;
+    }
+
+    /* Location Zone Summary */
+    .zone-hero {
+      margin-top: 16px;
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .zone-hero.GREEN { background: #f0fdf4; border-color: var(--green-border); }
+    .zone-hero.YELLOW { background: #fefce8; border-color: var(--yellow-border); }
+    .zone-hero.RED { background: #fef2f2; border-color: var(--red-border); }
+
+    .zone-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .badge.GREEN { background: var(--green-soft); color: #15803d; }
+    .badge.YELLOW { background: var(--yellow-soft); color: #a16207; }
+    .badge.RED { background: var(--red-soft); color: #b91c1c; }
+    .badge.neutral { background: #e2e8f0; color: #334155; }
+
+    .area-name {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 8px;
+    }
+
+    .risk-meter-wrap {
+      min-width: 190px;
+      text-align: right;
+    }
+    .risk-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .risk-bar {
+      margin-top: 5px;
+      height: 8px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .risk-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .metric-k { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .metric-v { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 4px; }
+
+    .reasons-card {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .reasons-card h3 {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .reasons-card ul {
+      padding-left: 18px;
+      font-size: 13px;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Hardware Health Vitals */
+    .vitals-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .vital-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .vital-num { font-size: 25px; font-weight: 800; color: var(--text); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .vital-unit { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+    .fall-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--green-soft);
+      color: #15803d;
+      border: 1px solid var(--green-border);
+    }
+    .fall-box.ACTIVE {
+      background: var(--red-soft);
+      color: #b91c1c;
+      border: 1.5px solid var(--red);
+      animation: pulse 1.2s infinite;
+    }
+    .fall-reset-btn {
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fall-reset-btn:hover { background: #b91c1c; }
+    .hw-net-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.72;} }
+
+    /* Fusion SOS Hero Bar */
+    .fusion-bar {
+      border-radius: 14px;
+      padding: 12px 18px;
+      margin-bottom: 18px;
+      border: 1px solid var(--green-border);
+      background: #f0fdf4;
+      color: #14532d;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .fusion-bar.WARNING { background: #fefce8; border-color: var(--yellow-border); color: #713f12; }
+    .fusion-bar.CRITICAL { background: #fef2f2; border: 2px solid var(--red); color: #7f1d1d; animation: pulse 1.1s infinite; }
+
+    /* Extra Bottom Section & Remote Forms */
+    .subgrid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 1024px) {
+      .subgrid { grid-template-columns: 1fr; }
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .tab-pills { display: flex; gap: 6px; }
+    .tab-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    #trendCanvas { width: 100%; height: 170px; display: block; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
+
+    /* Location History */
+    .history-list {
+      max-height: 350px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hist-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .hist-item:hover { border-color: var(--primary); }
+    .hist-area { font-size: 13px; font-weight: 700; color: var(--text); }
+    .hist-meta { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-box">JCSTI</div>
+        <div>
+          <h1>JCSTI Live Safety &amp; Telemetry Monitor</h1>
+          <p id="syncMeta">Real-time Hardware Vitals (RTDB) + Android GPS &amp; ML Zones (Firestore)</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <span class="status-pill"><span id="rtdbDot" class="dot"></span><span id="rtdbText">RTDB VG: Connecting</span></span>
+        <span class="status-pill"><span id="actDot" class="dot"></span><span id="actText">RTDB ACT: Connecting</span></span>
+        <span class="status-pill"><span id="fsDot" class="dot"></span><span id="fsText">Firestore: Connecting</span></span>
+
+        <div class="device-group">
+          <label for="deviceIdInput">Device</label>
+          <input id="deviceIdInput" type="text" value="VG_001" />
+        </div>
+        <div class="device-group">
+          <label for="hwDeviceIdInput">Activity</label>
+          <input id="hwDeviceIdInput" type="text" value="ACT_001" />
+        </div>
+
+        <button class="btn btn-outline" id="sirenBtn" title="Toggle emergency audio siren">Siren: OFF</button>
+        <button class="btn btn-outline" id="notifyBtn" title="Enable browser desktop alerts">Alerts: OFF</button>
+        <button class="btn btn-primary" id="connectBtn">Watch</button>
+        <button class="btn btn-refresh" id="refreshBtn" title="Force fetch latest Firestore + RTDB & reload map tiles">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          Refresh Data
+        </button>
+      </div>
+    </header>
+
+    <!-- Combined Fusion Safety Banner -->
+    <div id="fusionBar" class="fusion-bar">
+      <div>
+        <div style="font-size:15px; font-weight:800;" id="fusionTitle">FUSION MONITOR: ALL CLEAR</div>
+        <div style="font-size:12px; opacity:0.9;" id="fusionDesc">Combining Location ML + TinyML Motion + Stress Vitals in real time.</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <span class="badge neutral" id="fusionZoneChip">Zone: --</span>
+        <span class="badge neutral" id="fusionMotionChip">Motion: --</span>
+        <span class="badge neutral" id="fusionStressChip">Stress: --</span>
+      </div>
+    </div>
+
+    <main class="grid">
+      <!-- Left: Map + Cloud ML Zone Card -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Live GPS Map &amp; Geofence Zones</div>
+            <div class="card-sub" id="mapSub">Waiting for Firestore telemetry...</div>
+          </div>
+          <div class="map-actions">
+            <span class="coords-chip" id="coordsPill">-- , --</span>
+            <button class="btn btn-outline" id="campusZonesBtn" style="padding:6px 10px; font-size:12px;">Show 138 Zones</button>
+            <button class="btn btn-outline" id="recenterBtn" style="padding:6px 10px; font-size:12px;">Center</button>
+            <button class="btn btn-outline" id="fitTrailBtn" style="padding:6px 10px; font-size:12px;">Fit Trail</button>
+            <button class="btn btn-primary" id="navGmapsBtn" style="padding:6px 10px; font-size:12px;">Directions</button>
+          </div>
+        </div>
+
+        <div id="map"></div>
+
+        <div id="zoneBanner" class="zone-hero">
+          <div class="zone-hero-top">
+            <div>
+              <div class="badges-row">
+                <span class="badge neutral" id="statusBadge">WAITING FOR GPS</span>
+                <span class="badge neutral" id="zoneBadge">ZONE: --</span>
+                <span class="badge neutral" id="matchBadge">--</span>
+              </div>
+              <div class="area-name" id="areaTitle">Waiting for Android Location...</div>
+              <div class="card-sub" id="areaCatSub">Send GPS from JCSTI Android App to see live zone analysis here.</div>
+            </div>
+
+            <div class="risk-meter-wrap">
+              <div class="risk-label" id="riskText">Smooth Risk: -- | Buzzer: OFF</div>
+              <div class="risk-bar"><div class="risk-fill" id="riskBarFill"></div></div>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-k">Weather &amp; Light</div>
+              <div class="metric-v" id="mWeather">--</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-k">Crowd / Lighting</div>
+              <div class="metric-v" id="mEnv">--</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-k">Speed &amp; Dwell</div>
+              <div class="metric-v" id="mMove">--</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-k">Schedule Rule</div>
+              <div class="metric-v" id="mSched">--</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-k">Nearest Green Zone</div>
+              <div class="metric-v" style="font-size:13px;" id="mGreen">--</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-k">Nearest Yellow Zone</div>
+              <div class="metric-v" style="font-size:13px;" id="mYellow">--</div>
+            </div>
+          </div>
+
+          <div class="reasons-card">
+            <h3>Cloud ML Explainability (Why this Zone / Status)</h3>
+            <ul id="reasonsList">
+              <li>Waiting for first telemetry record in Firestore...</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Hardware Health (RTDB) + Location Trail (Firestore) -->
+      <div class="stack">
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Hardware Health &amp; TinyML Nodes (RTDB Live)</div>
+              <div class="card-sub" id="rtdbSub">Listening to devices/VG_001/current &amp; devices/ACT_001/current</div>
+            </div>
+            <span class="badge neutral" id="hwWifiBadge">Checking...</span>
+          </div>
+
+          <div class="hw-net-row">
+            <div>
+              <strong id="hwNetLabel">Hardware Internet: Checking...</strong>
+              <div style="color:var(--muted); margin-top:2px;" id="hwLastActive">Last Active: --</div>
+            </div>
+            <div style="text-align:right; color:var(--muted);" id="actLastActive">Motion Node: --</div>
+          </div>
+
+          <div class="vitals-grid">
+            <div class="vital-box">
+              <div class="metric-k">Temperature</div>
+              <div class="vital-num"><span id="vTemp">--</span> <span class="vital-unit">&deg;C</span></div>
+            </div>
+            <div class="vital-box">
+              <div class="metric-k">LM35 Sensor</div>
+              <div class="vital-num"><span id="vLm35">--</span> <span class="vital-unit">mV</span></div>
+            </div>
+            <div class="vital-box">
+              <div class="metric-k">GSR Stress</div>
+              <div class="vital-num"><span id="vGsr">--</span> <span class="vital-unit">ADC</span></div>
+            </div>
+            <div class="vital-box">
+              <div class="metric-k">Heart Rate / SpO2</div>
+              <div class="vital-num" style="font-size:19px;" id="vHrSpo2">-- / --</div>
+            </div>
+
+            <div class="vital-box" style="grid-column: span 2;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="metric-k">Stress / Health Prediction (<span id="vgLbl">VG_001</span>)</div>
+                <span class="badge neutral" id="vgConfBadge">--%</span>
+              </div>
+              <div class="vital-num" style="font-size:21px; margin-top:5px;" id="vgPred">Waiting for VG_001...</div>
+              <div class="risk-bar" style="margin-top:8px;"><div class="risk-fill" id="vgConfBar" style="background:#16a34a;"></div></div>
+            </div>
+
+            <div class="vital-box" style="grid-column: span 2;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="metric-k">Motion / Posture Prediction (<span id="actLbl">ACT_001</span>)</div>
+                <span class="badge neutral" id="vConfBadge">--%</span>
+              </div>
+              <div class="vital-num" style="font-size:21px; margin-top:5px;" id="vAct">Waiting for ACT_001...</div>
+              <div class="risk-bar" style="margin-top:8px;"><div class="risk-fill" id="vConfBar" style="background:#2563eb;"></div></div>
+            </div>
+          </div>
+
+          <div id="fallBanner" class="fall-box">Status: Waiting for Hardware...</div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Live Telemetry Trends</div>
+              <div class="card-sub">Temp (&deg;C), GSR (/100), &amp; Location Risk (%)</div>
+            </div>
+            <span class="badge neutral" id="chartPtsBadge">0 pts</span>
+          </div>
+          <canvas id="trendCanvas" width="520" height="170"></canvas>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Trail &amp; UNSAFE Alerts Log</div>
+              <div class="card-sub">Synced from Firestore &bull; Click item to focus map</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <div class="tab-pills">
+                <button class="tab-pill active" id="tabTrailBtn" type="button">Trail (<span id="histCount">0</span>)</button>
+                <button class="tab-pill" id="tabAlertsBtn" type="button">Alerts (<span id="alertCount">0</span>)</button>
+              </div>
+              <button class="btn btn-outline" id="exportCsvBtn" style="padding:5px 9px; font-size:11px;">CSV</button>
+            </div>
+          </div>
+          <div class="history-list" id="historyList">
+            <div class="hist-item"><span class="card-sub">No location history yet.</span></div>
+          </div>
+          <div class="history-list" id="alertsList" style="display:none;">
+            <div class="hist-item"><span class="card-sub">No UNSAFE alerts logged yet.</span></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Bottom: Caretaker Remote Controls (Website -> Hugging Face Cloud API) -->
+    <section class="subgrid">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Set Per-Device Schedule (Hugging Face API)</div>
+            <div class="card-sub">Alerts if user is outside scheduled location during given hours</div>
+          </div>
+          <button class="btn btn-outline" id="fillSchedGpsBtn" style="padding:5px 10px; font-size:11px;" type="button">Use Live GPS</button>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Place Name</label><input id="schPlace" value="Main Academic Building" /></div>
+          <div class="field"><label>Radius (m)</label><input id="schRad" type="number" value="150" /></div>
+          <div class="field"><label>Latitude</label><input id="schLat" type="number" step="0.000001" value="23.412300" /></div>
+          <div class="field"><label>Longitude</label><input id="schLng" type="number" step="0.000001" value="85.439900" /></div>
+          <div class="field"><label>Start Hour (0-23)</label><input id="schStart" type="number" min="0" max="23" value="9" /></div>
+          <div class="field"><label>End Hour (0-23)</label><input id="schEnd" type="number" min="0" max="23" value="17" /></div>
+        </div>
+        <div style="margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <span class="card-sub" id="schResult">Ready to save schedule for active device</span>
+          <button class="btn btn-primary" id="saveSchedBtn" type="button">Save Schedule</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Add Custom Safe / Red Zone (Cloud NLP)</div>
+            <div class="card-sub">Hugging Face NLP classifies description &amp; updates live geofence</div>
+          </div>
+          <button class="btn btn-outline" id="fillZoneGpsBtn" style="padding:5px 10px; font-size:11px;" type="button">Use Live GPS</button>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Zone Name</label><input id="znName" value="Hostel Gate" /></div>
+          <div class="field"><label>Category</label>
+            <select id="znCat">
+              <option value="campus">campus</option>
+              <option value="safety_hub">safety_hub</option>
+              <option value="residential">residential</option>
+              <option value="park">park</option>
+              <option value="highway">highway</option>
+            </select>
+          </div>
+          <div class="field"><label>Latitude</label><input id="znLat" type="number" step="0.000001" value="23.415860" /></div>
+          <div class="field"><label>Longitude</label><input id="znLng" type="number" step="0.000001" value="85.441024" /></div>
+          <div class="field"><label>Radius (m)</label><input id="znRad" type="number" value="80" /></div>
+          <div class="field"><label>Description</label><input id="znDesc" value="guarded campus gate with cctv and bright street light" /></div>
+        </div>
+        <div style="margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <span class="card-sub" id="znResult">NLP will classify Green / Yellow / Red</span>
+          <button class="btn btn-primary" id="saveZoneBtn" type="button">Add Custom Zone</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ---------------- 1. Firebase Config ----------------
+    const firebaseConfig = {
+      apiKey: "AIzaSyAd7OkHpZoH0idJY0vI28T3JkLk_BBmm8E",
+      authDomain: "jcsti-bit.firebaseapp.com",
+      projectId: "jcsti-bit",
+      databaseURL: "https://jcsti-bit-default-rtdb.asia-southeast1.firebasedatabase.app",
+      storageBucket: "jcsti-bit.firebasestorage.app",
+      messagingSenderId: "622537345613",
+      appId: "1:622537345613:web:b287639c3ecbc6ab32aa04"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const rtdb = firebase.database();
+    const db = firebase.firestore();
+
+    // ---------------- 2. Map Setup (CartoDB + Esri Satellite, file:// friendly) ----------------
+    const DEFAULT_CENTER = [23.4123, 85.4399];
+    const map = L.map("map", { zoomControl: true }).setView(DEFAULT_CENTER, 15);
+
+    // Carto Voyager works cleanly over file:// AND localhost without OSM 403 block
+    const streetsLayer = L.tileLayer(
+      "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+      {
+        subdomains: "abcd",
+        maxZoom: 20,
+        attribution: "&copy; OpenStreetMap &copy; CARTO"
+      }
+    );
+    const esriStreets = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+      { maxZoom: 19, attribution: "Tiles &copy; Esri" }
+    );
+    const satelliteLayer = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      { maxZoom: 19, attribution: "Tiles &copy; Esri Satellite" }
+    );
+
+    let fallbackActivated = false;
+    streetsLayer.on("tileerror", () => {
+      if (!fallbackActivated) {
+        fallbackActivated = true;
+        if (map.hasLayer(streetsLayer)) {
+          map.removeLayer(streetsLayer);
+          esriStreets.addTo(map);
+        }
+      }
+    });
+
+    streetsLayer.addTo(map);
+    L.control.layers(
+      {
+        "Street Map (Clean)": streetsLayer,
+        "Esri World Map": esriStreets,
+        "Satellite View": satelliteLayer
+      },
+      null,
+      { position: "topright" }
+    ).addTo(map);
+
+    let userMarker = null;
+    let pulseRing = null;
+    let greenMarker = null;
+    let yellowMarker = null;
+    let nearestLine = null;
+    const trailPolyline = L.polyline([], { color: "#2563eb", weight: 4, opacity: 0.75 }).addTo(map);
+    let lastCoords = null;
+    let currentDeviceId = "VG_001";
+    let currentHwId = "ACT_001";
+
+    function zoneColor(zone) {
+      if (zone === "RED") return "#dc2626";
+      if (zone === "YELLOW") return "#ca8a04";
+      return "#16a34a";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtTime(isoStr) {
+      if (!isoStr) return "--";
+      try {
+        return new Date(isoStr).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      } catch {
+        return isoStr;
+      }
+    }
+
+    function updateMap(loc) {
+      if (typeof loc.lat !== "number" || typeof loc.lng !== "number") return;
+      const latlng = [loc.lat, loc.lng];
+      lastCoords = latlng;
+      const color = zoneColor(loc.zone);
+
+      const popupHtml = `
+        <div style="font-family:sans-serif; min-width:190px;">
+          <div style="font-weight:700; font-size:13px; color:#0f172a;">${escapeHtml(loc.area || "Unknown Area")}</div>
+          <div style="font-size:12px; margin-top:4px; color:#334155;">
+            Status: <b>${escapeHtml(loc.status)} (${escapeHtml(loc.zone)})</b><br/>
+            Risk: <b>${loc.risk_score ?? 0}</b> &bull; Speed: <b>${loc.speed_kmh ?? 0} km/h</b><br/>
+            <span style="color:#64748b;">${loc.lat.toFixed(6)}, ${loc.lng.toFixed(6)}</span>
+          </div>
+        </div>
+      `;
+
+      if (!pulseRing) {
+        pulseRing = L.circle(latlng, {
+          radius: 45,
+          color: color,
+          fillColor: color,
+          fillOpacity: 0.14,
+          weight: 1.5
+        }).addTo(map);
+      } else {
+        pulseRing.setLatLng(latlng).setStyle({ color, fillColor: color });
+      }
+
+      if (!userMarker) {
+        userMarker = L.circleMarker(latlng, {
+          radius: 10,
+          fillColor: color,
+          color: "#ffffff",
+          weight: 3,
+          fillOpacity: 1
+        }).addTo(map);
+        userMarker.bindTooltip(`${loc.area || "Current GPS"}`, { direction: "top", offset: [0, -10] });
+        map.setView(latlng, 16);
+      } else {
+        userMarker.setLatLng(latlng).setStyle({ fillColor: color });
+        userMarker.setTooltipContent(`${loc.area || "Current GPS"}`);
+        map.panTo(latlng, { animate: true });
+      }
+      userMarker.bindPopup(popupHtml);
+
+      if (greenMarker) { map.removeLayer(greenMarker); greenMarker = null; }
+      if (nearestLine) { map.removeLayer(nearestLine); nearestLine = null; }
+      if (loc.nearest_green && typeof loc.nearest_green.lat === "number") {
+        const g = loc.nearest_green;
+        greenMarker = L.circleMarker([g.lat, g.lng], {
+          radius: 7, fillColor: "#16a34a", color: "#fff", weight: 2, fillOpacity: 0.95
+        }).addTo(map).bindPopup(`<b>Nearest Green:</b> ${escapeHtml(g.name)} (${Math.round(g.distance_m)}m)`);
+        nearestLine = L.polyline([latlng, [g.lat, g.lng]], {
+          color: "#16a34a", weight: 2, dashArray: "6, 6", opacity: 0.65
+        }).addTo(map);
+      }
+
+      if (yellowMarker) { map.removeLayer(yellowMarker); yellowMarker = null; }
+      if (loc.nearest_yellow && typeof loc.nearest_yellow.lat === "number") {
+        const y = loc.nearest_yellow;
+        yellowMarker = L.circleMarker([y.lat, y.lng], {
+          radius: 7, fillColor: "#ca8a04", color: "#fff", weight: 2, fillOpacity: 0.95
+        }).addTo(map).bindPopup(`<b>Nearest Yellow:</b> ${escapeHtml(y.name)} (${Math.round(y.distance_m)}m)`);
+      }
+    }
+
+    function renderFirestoreLocation(loc) {
+      const z = (loc.zone || "GREEN").toUpperCase();
+      const status = (loc.status || "SAFE").toUpperCase();
+      const zoneCls = ["GREEN", "YELLOW", "RED"].includes(z) ? z : "GREEN";
+      const statusCls = status === "UNSAFE" ? "RED" : (status === "CAUTION" ? "YELLOW" : "GREEN");
+
+      document.getElementById("zoneBanner").className = "zone-hero " + zoneCls;
+      document.getElementById("coordsPill").textContent = `${Number(loc.lat).toFixed(6)}, ${Number(loc.lng).toFixed(6)}`;
+      document.getElementById("mapSub").textContent = `Last Firestore update: ${fmtTime(loc.timestamp)} (${currentDeviceId})`;
+
+      const statusBadge = document.getElementById("statusBadge");
+      statusBadge.className = "badge " + statusCls;
+      statusBadge.textContent = status;
+
+      const zoneBadge = document.getElementById("zoneBadge");
+      zoneBadge.className = "badge " + zoneCls;
+      zoneBadge.textContent = `${z} ZONE`;
+
+      const matchBadge = document.getElementById("matchBadge");
+      matchBadge.className = "badge neutral";
+      matchBadge.textContent = (loc.match_type || "UNKNOWN").replace(/_/g, " ");
+
+      document.getElementById("areaTitle").textContent = loc.area || "Unknown Area";
+      document.getElementById("areaCatSub").textContent = `Category: ${loc.area_category || "--"}`;
+
+      const riskVal = Number(loc.risk_score ?? 0);
+      const riskPct = Math.max(0, Math.min(100, Math.round(riskVal * 100)));
+      document.getElementById("riskText").textContent =
+        `Smooth Risk: ${riskVal.toFixed(3)} (${riskPct}%) • Buzzer: ${loc.buzzer === 1 ? "ON" : "OFF"}`;
+      const fill = document.getElementById("riskBarFill");
+      fill.style.width = `${Math.max(4, riskPct)}%`;
+      fill.style.background = riskPct >= 65 ? "#dc2626" : (riskPct >= 30 ? "#ca8a04" : "#16a34a");
+
+      document.getElementById("mWeather").textContent = `${loc.weather || "Clear"} • ${loc.is_dark ? "Night" : "Day"}`;
+      document.getElementById("mEnv").textContent = `Crowd ${loc.crowd_score ?? "--"} • Light ${loc.lighting_score ?? "--"}`;
+      document.getElementById("mMove").textContent = `${loc.speed_kmh ?? 0} km/h • ${loc.dwell_sec ?? 0}s dwell`;
+      document.getElementById("mSched").textContent = loc.schedule_mismatch
+        ? `Mismatch (Exp: ${loc.expected_place || "--"})`
+        : (loc.expected_place ? `On time (${loc.expected_place})` : "No active rule");
+
+      document.getElementById("mGreen").textContent = loc.nearest_green
+        ? `${loc.nearest_green.name} (${Math.round(loc.nearest_green.distance_m)} m)` : "--";
+      document.getElementById("mYellow").textContent = loc.nearest_yellow
+        ? `${loc.nearest_yellow.name} (${Math.round(loc.nearest_yellow.distance_m)} m)` : "--";
+
+      const reasonsEl = document.getElementById("reasonsList");
+      const reasons = Array.isArray(loc.risk_reasons) && loc.risk_reasons.length
+        ? loc.risk_reasons
+        : (loc.zone_reason ? [loc.zone_reason] : ["No reason details available."]);
+      reasonsEl.innerHTML = reasons.map(r => `<li>${escapeHtml(r)}</li>`).join("");
+
+      updateMap(loc);
+    }
+
+    let latestVgHealth = null;
+    let latestActMotion = null;
+    let vgLastActiveMs = null;
+    let actLastUpdatedMs = null;
+    let fallLatched = false;
+    let fallDetectedAtMs = null;
+    let fallTriggerLabel = "";
+
+    function fmtEpochMs(ms) {
+      if (ms === undefined || ms === null) return "--";
+      const n = Number(ms);
+      if (Number.isNaN(n)) return "--";
+      if (n > 1e12) {
+        return new Date(n).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      }
+      return `${n} ms`;
+    }
+
+    function fmtAge(ms) {
+      if (!ms) return "--";
+      const sec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+      if (sec < 60) return `${sec}s ago`;
+      const min = Math.floor(sec / 60);
+      if (min < 60) return `${min}m ${sec % 60}s ago`;
+      const hr = Math.floor(min / 60);
+      return `${hr}h ${min % 60}m ago`;
+    }
+
+    function clearFallAlert() {
+      fallLatched = false;
+      fallDetectedAtMs = null;
+      fallTriggerLabel = "";
+      updateFallBanner();
+      updateFusionMonitor();
+    }
+
+    const HF_API_BASE = "https://iamsayanmandal-jcsti.hf.space/gradio_api/jcsti";
+    let latestFirestoreLoc = null;
+    let latestHistoryItems = [];
+    let latestAlertItems = [];
+    let campusLayerGroup = L.layerGroup().addTo(map);
+    let campusZonesVisible = false;
+    let sirenEnabled = false;
+    let notifyEnabled = false;
+    let audioCtx = null;
+    let lastAlertSignature = "";
+    const trendBuffer = [];
+
+    function playEmergencyBeep() {
+      if (!sirenEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [880, 660, 880].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+          gain.gain.setValueAtTime(0.14, now + idx * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.16);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.18);
+          osc.stop(now + idx * 0.18 + 0.17);
+        });
+      } catch (e) {
+        console.warn("Audio beep blocked:", e);
+      }
+    }
+
+    function sendDesktopNotification(title, body) {
+      if (!notifyEnabled || !("Notification" in window)) return;
+      if (Notification.permission === "granted") {
+        try { new Notification(title, { body }); } catch {}
+      }
+    }
+
+    function drawTrendChart() {
+      const canvas = document.getElementById("trendCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      [0.25, 0.5, 0.75].forEach((f) => {
+        ctx.beginPath();
+        ctx.moveTo(0, h * f);
+        ctx.lineTo(w, h * f);
+        ctx.stroke();
+      });
+
+      document.getElementById("chartPtsBadge").textContent = `${trendBuffer.length} pts`;
+      if (trendBuffer.length < 2) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "12px sans-serif";
+        ctx.fillText("Waiting for live telemetry points...", 14, h / 2);
+        return;
+      }
+
+      function drawSeries(vals, minV, maxV, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        vals.forEach((v, i) => {
+          const x = (i / (vals.length - 1)) * (w - 20) + 10;
+          const norm = Math.max(0, Math.min(1, (v - minV) / (maxV - minV || 1)));
+          const y = h - 14 - norm * (h - 32);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+
+      drawSeries(trendBuffer.map((p) => p.temp), 15, 45, "#f97316");
+      drawSeries(trendBuffer.map((p) => p.gsrScaled), 0, 45, "#2563eb");
+      drawSeries(trendBuffer.map((p) => p.riskPct), 0, 100, "#dc2626");
+
+      ctx.font = "11px sans-serif";
+      ctx.fillStyle = "#f97316"; ctx.fillText("Temp", 12, 14);
+      ctx.fillStyle = "#2563eb"; ctx.fillText("GSR", 56, 14);
+      ctx.fillStyle = "#dc2626"; ctx.fillText("Risk %", 94, 14);
+    }
+
+    function pushTrendPoint() {
+      const vg = latestVgHealth || {};
+      const loc = latestFirestoreLoc || {};
+      const tVal = Number(vg.temperature ?? vg.temp ?? 25);
+      const gVal = Number(vg.gsr ?? 1500) / 100;
+      const rVal = Number(loc.risk_score ?? 0) * 100;
+      trendBuffer.push({ temp: tVal, gsrScaled: gVal, riskPct: rVal });
+      if (trendBuffer.length > 40) trendBuffer.shift();
+      drawTrendChart();
+    }
+
+    function updateFusionMonitor() {
+      const loc = latestFirestoreLoc || {};
+      const vg = latestVgHealth || {};
+      const act = latestActMotion || {};
+
+      const locStatus = String(loc.status || "SAFE").toUpperCase();
+      const locZone = String(loc.zone || "GREEN").toUpperCase();
+      const motionPred = String(act.prediction ?? act.activity ?? "--");
+      const stressPred = String(vg.prediction ?? "--");
+      const stressed = stressPred.toLowerCase().includes("stress");
+
+      document.getElementById("fusionZoneChip").textContent = `Zone: ${loc.zone ? locZone : "--"} (${loc.status || "--"})`;
+      document.getElementById("fusionMotionChip").textContent = `Motion: ${motionPred}`;
+      document.getElementById("fusionStressChip").textContent = `Stress: ${stressPred}`;
+
+      const bar = document.getElementById("fusionBar");
+      const title = document.getElementById("fusionTitle");
+      const desc = document.getElementById("fusionDesc");
+
+      let level = "CLEAR";
+      let msg = "Location, Posture & Stress Vitals are within normal range.";
+      if (fallLatched && (locStatus === "UNSAFE" || locZone === "RED" || stressed)) {
+        level = "CRITICAL";
+        msg = `CRITICAL EMERGENCY: Fall latched (${motionPred}) + ${loc.area || locZone} (${locStatus})!`;
+      } else if (fallLatched) {
+        level = "CRITICAL";
+        msg = `FALL EMERGENCY: Person fell at ${fmtEpochMs(fallDetectedAtMs)} (Current posture: ${motionPred}).`;
+      } else if (locStatus === "UNSAFE" || locZone === "RED") {
+        level = stressed ? "CRITICAL" : "WARNING";
+        msg = `UNSAFE AREA ALERT: Entered ${loc.area || "Red Zone"} (${loc.zone_reason || "High Risk"}).`;
+      } else if (locStatus === "CAUTION" || stressed || loc.schedule_mismatch) {
+        level = "WARNING";
+        msg = `Attention needed: ${loc.area || "Current area"} (${locStatus}) | Stress: ${stressPred}`;
+      }
+
+      bar.className = "fusion-bar " + (level === "CLEAR" ? "" : level);
+      title.textContent = level === "CRITICAL"
+        ? "FUSION SOS: CRITICAL EMERGENCY"
+        : (level === "WARNING" ? "FUSION MONITOR: CAUTION / WARNING" : "FUSION MONITOR: ALL CLEAR");
+      desc.textContent = msg;
+
+      const sig = `${level}:${locZone}:${fallLatched}`;
+      if (level === "CRITICAL" && sig !== lastAlertSignature) {
+        playEmergencyBeep();
+        sendDesktopNotification("JCSTI CRITICAL ALERT", msg);
+      } else if (level === "WARNING" && sig !== lastAlertSignature) {
+        sendDesktopNotification("JCSTI Safety Warning", msg);
+      }
+      lastAlertSignature = sig;
+    }
+
+    function updateFallBanner() {
+      const vg = latestVgHealth || {};
+      const act = latestActMotion || {};
+      const motionPred = act.prediction ?? act.activity ?? vg.activity ?? "--";
+      const stressPred = vg.prediction ?? "--";
+      const predLower = String(motionPred).toLowerCase();
+      const rawFall = Boolean(vg.fall_detected) || Boolean(act.fall_detected) ||
+        predLower === "falling" || predLower === "fall";
+
+      if (rawFall) {
+        if (!fallLatched) fallDetectedAtMs = Date.now();
+        fallLatched = true;
+        fallTriggerLabel = motionPred !== "--" ? motionPred : "Fall Sensor";
+      }
+
+      const fallEl = document.getElementById("fallBanner");
+      if (fallLatched) {
+        fallEl.className = "fall-box ACTIVE";
+        const fallTimeStr = fallDetectedAtMs ? fmtEpochMs(fallDetectedAtMs) : "--";
+        fallEl.innerHTML = `
+          <div>
+            <div>FALL ALERT ACTIVE (${escapeHtml(fallTriggerLabel)} at ${fallTimeStr})</div>
+            <div style="font-size:12px; font-weight:600; margin-top:2px;">
+              Current Posture: ${escapeHtml(motionPred)} &bull; Stays latched even if lying/sleeping until cleared
+            </div>
+          </div>
+          <button class="fall-reset-btn" type="button" onclick="clearFallAlert()">Clear Fall Alert</button>
+        `;
+      } else {
+        fallEl.className = "fall-box";
+        fallEl.textContent = `Normal • Motion: ${motionPred} | Health/Stress: ${stressPred}`;
+      }
+    }
+
+    function updateConnectivityUI() {
+      const wifiBadge = document.getElementById("hwWifiBadge");
+      const netLabel = document.getElementById("hwNetLabel");
+      const lastActEl = document.getElementById("hwLastActive");
+      const actLastEl = document.getElementById("actLastActive");
+      const rtdbDot = document.getElementById("rtdbDot");
+      const rtdbText = document.getElementById("rtdbText");
+
+      if (latestVgHealth) {
+        const ageSec = vgLastActiveMs ? Math.max(0, Math.floor((Date.now() - vgLastActiveMs) / 1000)) : 999999;
+        const wifiFlag = latestVgHealth.wifi_connected;
+        const isOnline = (wifiFlag !== false) && ageSec <= 20;
+
+        if (isOnline) {
+          wifiBadge.className = "badge GREEN";
+          wifiBadge.textContent = "ONLINE • WiFi OK";
+          netLabel.textContent = `${currentDeviceId} Internet: Connected`;
+          netLabel.style.color = "#15803d";
+          rtdbDot.className = "dot live";
+          rtdbText.textContent = `RTDB ${currentDeviceId}: Online (${ageSec}s)`;
+        } else {
+          wifiBadge.className = "badge RED";
+          wifiBadge.textContent = wifiFlag === false ? "OFFLINE • WiFi Lost" : "OFFLINE • Stale";
+          netLabel.textContent = `${currentDeviceId} Internet: Disconnected / Offline`;
+          netLabel.style.color = "#b91c1c";
+          rtdbDot.className = "dot err";
+          rtdbText.textContent = `RTDB ${currentDeviceId}: Offline`;
+        }
+        lastActEl.textContent = vgLastActiveMs
+          ? `Last Active: ${fmtEpochMs(vgLastActiveMs)} (${fmtAge(vgLastActiveMs)})`
+          : "Last Active: Unknown";
+      }
+
+      if (latestActMotion) {
+        actLastEl.textContent = actLastUpdatedMs
+          ? `${currentHwId} Updated: ${fmtEpochMs(actLastUpdatedMs)} (${fmtAge(actLastUpdatedMs)})`
+          : `${currentHwId}: Connected`;
+      }
+    }
+
+    function renderRtdbVgHealth(h) {
+      if (!h) return;
+      latestVgHealth = h;
+
+      const rawTs = h.timestamp ?? h.timestamp_ms;
+      if (rawTs !== undefined && rawTs !== null && Number(rawTs) > 1e12) {
+        vgLastActiveMs = Number(rawTs);
+      } else {
+        vgLastActiveMs = Date.now();
+      }
+
+      const tempVal = h.temperature ?? h.temp;
+      document.getElementById("vTemp").textContent = tempVal !== undefined ? Number(tempVal).toFixed(1) : "--";
+      document.getElementById("vLm35").textContent = h.lm35_mv !== undefined ? h.lm35_mv : "--";
+      document.getElementById("vGsr").textContent = h.gsr !== undefined ? h.gsr : "--";
+
+      const hrTxt = h.hr !== undefined && h.hr !== 0 ? `${h.hr} BPM` : "--";
+      const spo2Txt = h.spo2 !== undefined && h.spo2 !== 0 ? `${h.spo2}%` : "--";
+      document.getElementById("vHrSpo2").textContent = `${hrTxt} / ${spo2Txt}`;
+
+      const pred = String(h.prediction ?? h.stress_prediction ?? "--");
+      const rawConf = h.confidence ?? h.stress_confidence;
+      const hasConf = rawConf !== undefined && rawConf !== null && rawConf !== "" && !Number.isNaN(Number(rawConf));
+      const confNum = hasConf ? Number(rawConf) : 0;
+
+      const predLower = pred.toLowerCase();
+      const predEl = document.getElementById("vgPred");
+      const confBadge = document.getElementById("vgConfBadge");
+      const bar = document.getElementById("vgConfBar");
+
+      if (predLower.includes("calibrat") || predLower.includes("warm")) {
+        predEl.textContent = `${pred} (Baseline Warmup)`;
+        confBadge.className = "badge YELLOW";
+        confBadge.textContent = hasConf && confNum > 0 ? `${confNum.toFixed(1)}%` : "Warming up";
+        bar.style.width = hasConf && confNum > 0 ? `${Math.min(100, confNum)}%` : "35%";
+        bar.style.background = "#ca8a04";
+      } else {
+        predEl.textContent = pred;
+        confBadge.className = "badge " + (predLower.includes("stress") ? "YELLOW" : "GREEN");
+        confBadge.textContent = hasConf ? `${confNum.toFixed(2)}% conf` : "Live";
+        bar.style.width = `${Math.max(hasConf ? 4 : 0, Math.min(100, confNum))}%`;
+        bar.style.background = predLower.includes("stress") ? "#ca8a04" : "#16a34a";
+      }
+
+      document.getElementById("rtdbSub").textContent =
+        `Health (${currentDeviceId}): ${fmtEpochMs(vgLastActiveMs)} • Motion: ${currentHwId}`;
+      updateConnectivityUI();
+      updateFallBanner();
+      updateFusionMonitor();
+      pushTrendPoint();
+    }
+
+    function renderRtdbActivity(a) {
+      if (!a) return;
+      latestActMotion = a;
+      const rawTs = a.timestamp ?? a.timestamp_ms;
+      actLastUpdatedMs = (rawTs !== undefined && rawTs !== null && Number(rawTs) > 1e12)
+        ? Number(rawTs)
+        : Date.now();
+
+      const pred = a.prediction ?? a.activity ?? "--";
+      const rawConf = a.confidence;
+      const hasConf = rawConf !== undefined && rawConf !== null && rawConf !== "" && !Number.isNaN(Number(rawConf));
+      const confNum = hasConf ? Number(rawConf) : 0;
+
+      document.getElementById("vAct").textContent = pred;
+      document.getElementById("vConfBadge").textContent = hasConf ? `${confNum.toFixed(2)}% conf` : "--%";
+      document.getElementById("vConfBar").style.width = `${Math.max(0, Math.min(100, confNum))}%`;
+      updateConnectivityUI();
+      updateFallBanner();
+      updateFusionMonitor();
+    }
+
+    function renderHistoryItems(items) {
+      latestHistoryItems = items;
+      document.getElementById("histCount").textContent = items.length;
+      const pts = [];
+      items.forEach((r) => {
+        if (typeof r.lat === "number" && typeof r.lng === "number") pts.push([r.lat, r.lng]);
+      });
+      trailPolyline.setLatLngs([...pts].reverse());
+
+      const histEl = document.getElementById("historyList");
+      if (!items.length) {
+        histEl.innerHTML = `<div class="hist-item"><span class="card-sub">No location history yet.</span></div>`;
+        return;
+      }
+      histEl.innerHTML = items.map((r, idx) => {
+        const z = (r.zone || "GREEN").toUpperCase();
+        return `
+          <div class="hist-item" data-idx="${idx}">
+            <div>
+              <div class="hist-area">${escapeHtml(r.area || "Unknown")}</div>
+              <div class="hist-meta">
+                ${fmtTime(r.timestamp)} &bull; ${Number(r.lat).toFixed(5)}, ${Number(r.lng).toFixed(5)} &bull; Risk ${Number(r.risk_score ?? 0).toFixed(3)}
+              </div>
+            </div>
+            <span class="badge ${["GREEN", "YELLOW", "RED"].includes(z) ? z : "neutral"}">${escapeHtml(z)}</span>
+          </div>
+        `;
+      }).join("");
+
+      histEl.querySelectorAll(".hist-item[data-idx]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const item = items[Number(el.dataset.idx)];
+          if (item && typeof item.lat === "number") {
+            map.setView([item.lat, item.lng], 17, { animate: true });
+          }
+        });
+      });
+    }
+
+    function renderAlertItems(items) {
+      latestAlertItems = items;
+      document.getElementById("alertCount").textContent = items.length;
+      const alEl = document.getElementById("alertsList");
+      if (!items.length) {
+        alEl.innerHTML = `<div class="hist-item"><span class="card-sub">No UNSAFE alerts logged yet.</span></div>`;
+        return;
+      }
+      alEl.innerHTML = items.map((r) => `
+        <div class="hist-item">
+          <div>
+            <div class="hist-area">${escapeHtml(r.area || "Alert")}</div>
+            <div class="hist-meta">${fmtTime(r.timestamp)} &bull; ${escapeHtml(r.zone_reason || "")}</div>
+          </div>
+          <span class="badge RED">${escapeHtml(r.status || "UNSAFE")}</span>
+        </div>
+      `).join("");
+    }
+
+    async function toggleCampusZones() {
+      const btn = document.getElementById("campusZonesBtn");
+      if (campusZonesVisible) {
+        campusLayerGroup.clearLayers();
+        campusZonesVisible = false;
+        btn.textContent = "Show 138 Zones";
+        return;
+      }
+      btn.textContent = "Loading...";
+      try {
+        const res = await fetch(`${HF_API_BASE}/zones?dataset=campus`);
+        const data = await res.json();
+        campusLayerGroup.clearLayers();
+        (data.zones || []).forEach((z) => {
+          const color = zoneColor((z.zone || "YELLOW").toUpperCase());
+          L.circle([z.lat, z.lng], {
+            radius: Number(z.radius_m || 35),
+            color,
+            fillColor: color,
+            fillOpacity: 0.14,
+            weight: 1.2
+          })
+            .bindTooltip(`${z.name} (Day: ${z.zone_day || z.zone}, Night: ${z.zone_night || z.zone}, r=${z.radius_m}m)`)
+            .addTo(campusLayerGroup);
+        });
+        campusZonesVisible = true;
+        btn.textContent = `Hide Zones (${(data.zones || []).length})`;
+      } catch (e) {
+        console.error("Failed loading campus zones:", e);
+        btn.textContent = "Zones Unavailable";
+      }
+    }
+
+    function exportIncidentCsv() {
+      const rows = [["Timestamp", "Device", "Area", "Zone", "Status", "Risk", "Lat", "Lng", "Reason"]];
+      latestHistoryItems.forEach((r) => {
+        rows.push([
+          r.timestamp || "", currentDeviceId, r.area || "", r.zone || "",
+          r.status || "", r.risk_score ?? "", r.lat ?? "", r.lng ?? "", r.zone_reason || ""
+        ]);
+      });
+      const csv = rows.map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `JCSTI_${currentDeviceId}_report.csv`;
+      a.click();
+    }
+
+    // ---------------- 3. Real-Time Listeners + Manual Refresh ----------------
+    let unsubDoc = null;
+    let unsubHist = null;
+    let unsubAlerts = null;
+    let rtdbVgRef = null;
+    let rtdbActRef = null;
+
+    function attachListeners(rawLocId, rawActId) {
+      currentDeviceId = (rawLocId || "VG_001").trim() || "VG_001";
+      currentHwId = (rawActId || "ACT_001").trim() || "ACT_001";
+      fallLatched = false;
+      fallDetectedAtMs = null;
+      fallTriggerLabel = "";
+      latestVgHealth = null;
+      latestActMotion = null;
+      latestFirestoreLoc = null;
+      vgLastActiveMs = null;
+      actLastUpdatedMs = null;
+
+      if (unsubDoc) { unsubDoc(); unsubDoc = null; }
+      if (unsubHist) { unsubHist(); unsubHist = null; }
+      if (unsubAlerts) { unsubAlerts(); unsubAlerts = null; }
+      if (rtdbVgRef) { rtdbVgRef.off(); rtdbVgRef = null; }
+      if (rtdbActRef) { rtdbActRef.off(); rtdbActRef = null; }
+
+      document.getElementById("vgLbl").textContent = currentDeviceId;
+      document.getElementById("actLbl").textContent = currentHwId;
+      document.getElementById("rtdbSub").textContent = `Listening to devices/${currentDeviceId}/current & devices/${currentHwId}/current`;
+      document.getElementById("mapSub").textContent = `Listening to Firestore devices/${currentDeviceId}...`;
+
+      // 1. RTDB VG_001 Health & Stress Vitals
+      rtdbVgRef = rtdb.ref(`devices/${currentDeviceId}/current`);
+      rtdbVgRef.on(
+        "value",
+        (snap) => {
+          document.getElementById("rtdbDot").className = "dot live";
+          document.getElementById("rtdbText").textContent = `RTDB: ${currentDeviceId}`;
+          if (snap.exists()) renderRtdbVgHealth(snap.val());
+        },
+        (err) => {
+          document.getElementById("rtdbDot").className = "dot err";
+          document.getElementById("rtdbText").textContent = "RTDB VG Error";
+          console.error(err);
+        }
+      );
+
+      // 2. RTDB ACT_001 Motion & Posture Prediction
+      rtdbActRef = rtdb.ref(`devices/${currentHwId}/current`);
+      rtdbActRef.on(
+        "value",
+        (snap) => {
+          document.getElementById("actDot").className = "dot live";
+          document.getElementById("actText").textContent = `RTDB: ${currentHwId}`;
+          if (snap.exists()) renderRtdbActivity(snap.val());
+        },
+        (err) => {
+          document.getElementById("actDot").className = "dot err";
+          document.getElementById("actText").textContent = "RTDB ACT Error";
+          console.error(err);
+        }
+      );
+
+      // 3. Firestore Live Location & Cloud ML
+      unsubDoc = db.collection("devices").doc(currentDeviceId).onSnapshot(
+        (docSnap) => {
+          document.getElementById("fsDot").className = "dot live";
+          document.getElementById("fsText").textContent = `Firestore: ${currentDeviceId}`;
+          if (docSnap.exists && docSnap.data().latest) {
+            latestFirestoreLoc = docSnap.data().latest;
+            renderFirestoreLocation(latestFirestoreLoc);
+            updateFusionMonitor();
+            pushTrendPoint();
+          }
+        },
+        (err) => {
+          document.getElementById("fsDot").className = "dot err";
+          document.getElementById("fsText").textContent = "Firestore Error";
+          console.error(err);
+        }
+      );
+
+      unsubHist = db
+        .collection("devices")
+        .doc(currentDeviceId)
+        .collection("location_history")
+        .orderBy("updated_at_ms", "desc")
+        .limit(25)
+        .onSnapshot((qs) => {
+          const items = [];
+          qs.forEach((d) => items.push(d.data()));
+          renderHistoryItems(items);
+        });
+
+      unsubAlerts = db
+        .collection("devices")
+        .doc(currentDeviceId)
+        .collection("alerts")
+        .orderBy("updated_at_ms", "desc")
+        .limit(20)
+        .onSnapshot((qs) => {
+          const items = [];
+          qs.forEach((d) => items.push(d.data()));
+          renderAlertItems(items);
+        });
+    }
+
+    async function manualRefresh() {
+      const btn = document.getElementById("refreshBtn");
+      btn.classList.add("spinning");
+      try {
+        map.invalidateSize();
+        const [vgSnap, actSnap, docSnap, histSnap, alertSnap] = await Promise.all([
+          rtdb.ref(`devices/${currentDeviceId}/current`).once("value"),
+          rtdb.ref(`devices/${currentHwId}/current`).once("value"),
+          db.collection("devices").doc(currentDeviceId).get({ source: "server" }),
+          db.collection("devices").doc(currentDeviceId).collection("location_history")
+            .orderBy("updated_at_ms", "desc").limit(25).get({ source: "server" }),
+          db.collection("devices").doc(currentDeviceId).collection("alerts")
+            .orderBy("updated_at_ms", "desc").limit(20).get({ source: "server" })
+        ]);
+        if (vgSnap.exists()) renderRtdbVgHealth(vgSnap.val());
+        if (actSnap.exists()) renderRtdbActivity(actSnap.val());
+        if (docSnap.exists && docSnap.data().latest) {
+          latestFirestoreLoc = docSnap.data().latest;
+          renderFirestoreLocation(latestFirestoreLoc);
+          updateFusionMonitor();
+        }
+        const items = []; histSnap.forEach((d) => items.push(d.data())); renderHistoryItems(items);
+        const aItems = []; alertSnap.forEach((d) => aItems.push(d.data())); renderAlertItems(aItems);
+        document.getElementById("syncMeta").textContent =
+          `Last manual refresh at ${new Date().toLocaleTimeString()} • Auto-sync active`;
+      } catch (err) {
+        console.error("Refresh error:", err);
+      } finally {
+        setTimeout(() => btn.classList.remove("spinning"), 350);
+      }
+    }
+
+    document.getElementById("connectBtn").addEventListener("click", () => {
+      attachListeners(
+        document.getElementById("deviceIdInput").value,
+        document.getElementById("hwDeviceIdInput").value
+      );
+    });
+    document.getElementById("refreshBtn").addEventListener("click", manualRefresh);
+    document.getElementById("campusZonesBtn").addEventListener("click", toggleCampusZones);
+    document.getElementById("exportCsvBtn").addEventListener("click", exportIncidentCsv);
+    document.getElementById("navGmapsBtn").addEventListener("click", () => {
+      if (lastCoords) {
+        window.open(`https://www.google.com/maps/dir/?api=1&destination=${lastCoords[0]},${lastCoords[1]}`, "_blank");
+      }
+    });
+    document.getElementById("sirenBtn").addEventListener("click", () => {
+      sirenEnabled = !sirenEnabled;
+      const b = document.getElementById("sirenBtn");
+      b.textContent = sirenEnabled ? "Siren: ON" : "Siren: OFF";
+      if (sirenEnabled) {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      }
+    });
+    document.getElementById("notifyBtn").addEventListener("click", async () => {
+      if (!("Notification" in window)) return;
+      const perm = await Notification.requestPermission();
+      notifyEnabled = perm === "granted";
+      document.getElementById("notifyBtn").textContent = notifyEnabled ? "Alerts: ON" : "Alerts: Blocked";
+    });
+    document.getElementById("tabTrailBtn").addEventListener("click", () => {
+      document.getElementById("tabTrailBtn").classList.add("active");
+      document.getElementById("tabAlertsBtn").classList.remove("active");
+      document.getElementById("historyList").style.display = "flex";
+      document.getElementById("alertsList").style.display = "none";
+    });
+    document.getElementById("tabAlertsBtn").addEventListener("click", () => {
+      document.getElementById("tabAlertsBtn").classList.add("active");
+      document.getElementById("tabTrailBtn").classList.remove("active");
+      document.getElementById("historyList").style.display = "none";
+      document.getElementById("alertsList").style.display = "flex";
+    });
+
+    document.getElementById("fillSchedGpsBtn").addEventListener("click", () => {
+      if (lastCoords) {
+        document.getElementById("schLat").value = lastCoords[0].toFixed(6);
+        document.getElementById("schLng").value = lastCoords[1].toFixed(6);
+      }
+    });
+    document.getElementById("fillZoneGpsBtn").addEventListener("click", () => {
+      if (lastCoords) {
+        document.getElementById("znLat").value = lastCoords[0].toFixed(6);
+        document.getElementById("znLng").value = lastCoords[1].toFixed(6);
+      }
+    });
+
+    document.getElementById("saveSchedBtn").addEventListener("click", async () => {
+      const outEl = document.getElementById("schResult");
+      outEl.textContent = "Saving to Hugging Face...";
+      try {
+        const res = await fetch(`${HF_API_BASE}/schedule`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            device_id: currentDeviceId,
+            place_name: document.getElementById("schPlace").value.trim(),
+            lat: Number(document.getElementById("schLat").value),
+            lng: Number(document.getElementById("schLng").value),
+            radius_m: Number(document.getElementById("schRad").value),
+            start_hour: Number(document.getElementById("schStart").value),
+            end_hour: Number(document.getElementById("schEnd").value),
+          }),
+        });
+        const data = await res.json();
+        outEl.textContent = `Saved schedule (${data.status || "ok"}) for ${currentDeviceId}`;
+      } catch (e) {
+        outEl.textContent = `Error: ${e.message}`;
+      }
+    });
+
+    document.getElementById("saveZoneBtn").addEventListener("click", async () => {
+      const outEl = document.getElementById("znResult");
+      outEl.textContent = "Classifying with NLP & saving...";
+      try {
+        const res = await fetch(`${HF_API_BASE}/zones`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            device_id: currentDeviceId,
+            name: document.getElementById("znName").value.trim(),
+            area_category: document.getElementById("znCat").value,
+            lat: Number(document.getElementById("znLat").value),
+            lng: Number(document.getElementById("znLng").value),
+            radius_m: Number(document.getElementById("znRad").value),
+            description: document.getElementById("znDesc").value.trim(),
+          }),
+        });
+        const data = await res.json();
+        const z = data.zone || {};
+        outEl.textContent = `Saved '${z.name}' -> NLP: ${z.zone} (${z.nlp_confidence})`;
+      } catch (e) {
+        outEl.textContent = `Error: ${e.message}`;
+      }
+    });
+
+    document.getElementById("recenterBtn").addEventListener("click", () => {
+      if (lastCoords) map.setView(lastCoords, 16, { animate: true });
+    });
+    document.getElementById("fitTrailBtn").addEventListener("click", () => {
+      const bounds = trailPolyline.getBounds();
+      if (bounds.isValid()) {
+        map.fitBounds(bounds.pad(0.25));
+      } else if (lastCoords) {
+        map.setView(lastCoords, 16);
+      }
+    });
+
+    attachListeners("VG_001", "ACT_001");
+    setInterval(updateConnectivityUI, 1000);
+  </script>
+</body>
+</html>

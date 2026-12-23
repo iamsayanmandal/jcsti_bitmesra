@@ -1,16 +1,18 @@
 package com.vitalguard.tester
 
 import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.provider.Settings
 import android.widget.Button
 import android.widget.EditText
@@ -19,9 +21,8 @@ import android.widget.Switch
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
-import org.json.JSONArray
+import androidx.core.content.ContextCompat
 import org.json.JSONObject
-import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.concurrent.thread
@@ -33,6 +34,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvGpsCoords: TextView
     private lateinit var btnTestHealth: Button
     private lateinit var btnSendOnce: Button
+    private lateinit var btnSosPanic: Button
+    private lateinit var btnNavGreen: Button
     private lateinit var swAutoSend: Switch
     private lateinit var cardResult: LinearLayout
     private lateinit var tvStatusBadge: TextView
@@ -41,19 +44,32 @@ class MainActivity : AppCompatActivity() {
     private lateinit var locationManager: LocationManager
     private var lastLat: Double? = null
     private var lastLng: Double? = null
-
-    private val handler = Handler(Looper.getMainLooper())
-    private val autoRunnable = object : Runnable {
-        override fun run() {
-            if (swAutoSend.isChecked) {
-                sendCurrentLocation()
-                handler.postDelayed(this, 5000)
-            }
-        }
-    }
+    private var nearestGreenLat: Double? = null
+    private var nearestGreenLng: Double? = null
+    private var nearestGreenName: String? = null
 
     private val locationListener = LocationListener { loc ->
         updateCoords(loc)
+    }
+
+    private val serviceReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent == null) return
+            val jsonStr = intent.getStringExtra(LocationTrackingService.EXTRA_JSON) ?: return
+            val lat = intent.getDoubleExtra(LocationTrackingService.EXTRA_LAT, 0.0)
+            val lng = intent.getDoubleExtra(LocationTrackingService.EXTRA_LNG, 0.0)
+            val prov = intent.getStringExtra(LocationTrackingService.EXTRA_PROVIDER) ?: "gps"
+            val acc = intent.getFloatExtra(LocationTrackingService.EXTRA_ACC, 0f)
+            if (lat != 0.0 && lng != 0.0) {
+                lastLat = lat
+                lastLng = lng
+                tvGpsCoords.text = "GPS ($prov): %.6f, %.6f (±%.0fm)".format(lat, lng, acc)
+            }
+            try {
+                renderCloudResponse(JSONObject(jsonStr), vibrateOnUnsafe = false)
+            } catch (_: Exception) {
+            }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -65,23 +81,71 @@ class MainActivity : AppCompatActivity() {
         tvGpsCoords = findViewById(R.id.tvGpsCoords)
         btnTestHealth = findViewById(R.id.btnTestHealth)
         btnSendOnce = findViewById(R.id.btnSendOnce)
+        btnSosPanic = findViewById(R.id.btnSosPanic)
+        btnNavGreen = findViewById(R.id.btnNavGreen)
         swAutoSend = findViewById(R.id.swAutoSend)
         cardResult = findViewById(R.id.cardResult)
         tvStatusBadge = findViewById(R.id.tvStatusBadge)
         tvResultDetails = findViewById(R.id.tvResultDetails)
 
         locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
-        requestLocationUpdates()
+        requestPermissionsAndGps()
 
         btnTestHealth.setOnClickListener { testCloudHealth() }
-        btnSendOnce.setOnClickListener { sendCurrentLocation() }
-        swAutoSend.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
-                handler.post(autoRunnable)
-            } else {
-                handler.removeCallbacks(autoRunnable)
+        btnSendOnce.setOnClickListener { sendCurrentLocation(fallFlag = 0) }
+        btnSosPanic.setOnClickListener { sendCurrentLocation(fallFlag = 1) }
+
+        btnNavGreen.setOnClickListener {
+            val gLat = nearestGreenLat
+            val gLng = nearestGreenLng
+            val label = Uri.encode(nearestGreenName ?: "Nearest Safe Zone")
+            if (gLat != null && gLng != null) {
+                val uri = Uri.parse("google.navigation:q=$gLat,$gLng&mode=w")
+                val mapIntent = Intent(Intent.ACTION_VIEW, uri).apply {
+                    setPackage("com.google.android.apps.maps")
+                }
+                if (mapIntent.resolveActivity(packageManager) != null) {
+                    startActivity(mapIntent)
+                } else {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:$gLat,$gLng?q=$gLat,$gLng($label)")))
+                }
             }
         }
+
+        swAutoSend.setOnCheckedChangeListener { _, isChecked ->
+            val svcIntent = Intent(this, LocationTrackingService::class.java).apply {
+                putExtra(LocationTrackingService.EXTRA_SERVER_URL, etServerUrl.text.toString().trim())
+                putExtra(LocationTrackingService.EXTRA_DEVICE_ID, etDeviceId.text.toString().trim().ifEmpty { "VG_001" })
+            }
+            if (isChecked) {
+                if (!hasLocationPermission()) {
+                    requestPermissionsAndGps()
+                    swAutoSend.isChecked = false
+                    return@setOnCheckedChangeListener
+                }
+                ContextCompat.startForegroundService(this, svcIntent)
+            } else {
+                stopService(svcIntent)
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val filter = IntentFilter(LocationTrackingService.ACTION_UPDATE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(serviceReceiver, filter, RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(serviceReceiver, filter)
+        }
+    }
+
+    override fun onStop() {
+        try {
+            unregisterReceiver(serviceReceiver)
+        } catch (_: Exception) {
+        }
+        super.onStop()
     }
 
     private fun hasLocationPermission(): Boolean {
@@ -102,29 +166,29 @@ class MainActivity : AppCompatActivity() {
     private fun pickBestLastKnownLocation(): Location? {
         if (!hasLocationPermission()) return null
         var best: Location? = null
-        val providers = locationManager.getProviders(true)
-        for (provider in providers) {
+        for (provider in locationManager.getProviders(true)) {
             try {
                 val loc = locationManager.getLastKnownLocation(provider) ?: continue
-                if (best == null || loc.time > best.time) {
-                    best = loc
-                }
+                if (best == null || loc.time > best.time) best = loc
             } catch (_: SecurityException) {
             }
         }
         return best
     }
 
-    private fun requestLocationUpdates() {
+    private fun requestPermissionsAndGps() {
+        val needed = mutableListOf<String>()
         if (!hasLocationPermission()) {
-            ActivityCompat.requestPermissions(
-                this,
-                arrayOf(
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                ),
-                1001
-            )
+            needed.add(Manifest.permission.ACCESS_FINE_LOCATION)
+            needed.add(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            needed.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        if (needed.isNotEmpty()) {
+            ActivityCompat.requestPermissions(this, needed.toTypedArray(), 1001)
             return
         }
 
@@ -133,22 +197,20 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        val providers = locationManager.getProviders(true)
-        for (provider in providers) {
+        for (provider in locationManager.getProviders(true)) {
             if (provider == LocationManager.PASSIVE_PROVIDER) continue
             try {
                 locationManager.requestLocationUpdates(provider, 2000L, 1f, locationListener)
             } catch (_: Exception) {
             }
         }
-
         pickBestLastKnownLocation()?.let { updateCoords(it) }
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == 1001 && grantResults.any { it == PackageManager.PERMISSION_GRANTED }) {
-            requestLocationUpdates()
+        if (requestCode == 1001 && hasLocationPermission()) {
+            requestPermissionsAndGps()
         }
     }
 
@@ -183,12 +245,14 @@ class MainActivity : AppCompatActivity() {
                 if (code in 200..299 && body.trim().startsWith("{")) {
                     val json = JSONObject(body)
                     val zones = json.optInt("zones_loaded", 0)
+                    val campusZones = json.optInt("campus_zones_loaded", 0)
                     val svc = json.optString("service", "JCSTI")
+                    val fsOk = json.optBoolean("firebase_connected", false)
                     runOnUiThread {
                         setCardState(
                             "#DCFCE7", "#15803D",
                             "CLOUD CONNECTED!",
-                            "Service: $svc\nZones Loaded: $zones\nURL: $baseUrl"
+                            "Service: $svc\nRanchi Zones: $zones | Campus Micro-Zones: $campusZones\nFirestore Enabled: $fsOk\nURL: $baseUrl"
                         )
                     }
                 } else {
@@ -204,52 +268,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun httpPostJson(urlStr: String, body: JSONObject): Pair<Int, String> {
-        val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            setRequestProperty("Content-Type", "application/json")
-            connectTimeout = 25000
-            readTimeout = 25000
-            doOutput = true
-        }
-        OutputStreamWriter(conn.outputStream).use { it.write(body.toString()) }
-        val code = conn.responseCode
-        val text = (if (code in 200..299) conn.inputStream else conn.errorStream)
-            ?.bufferedReader()?.readText().orEmpty()
-        return Pair(code, text)
-    }
-
-    private fun callGradio6Telemetry(baseUrl: String, deviceId: String, lat: Double, lng: Double): JSONObject {
-        val gradioPayload = JSONObject().apply {
-            put("data", JSONArray().apply {
-                put(deviceId)
-                put(lat)
-                put(lng)
-                put(1850)
-                put(0)
-            })
-        }
-        val (postCode, postBody) = httpPostJson("$baseUrl/gradio_api/call/telemetry_json", gradioPayload)
-        if (postCode !in 200..299) {
-            throw RuntimeException("HTTP $postCode: $postBody")
-        }
-        val eventId = JSONObject(postBody).getString("event_id")
-
-        val getConn = (URL("$baseUrl/gradio_api/call/telemetry_json/$eventId").openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 25000
-            readTimeout = 25000
-        }
-        val sseText = getConn.inputStream.bufferedReader().readText()
-        val dataLine = sseText.lines().lastOrNull { it.startsWith("data:") }
-            ?: throw RuntimeException("Unexpected Gradio response: $sseText")
-        val arr = JSONArray(dataLine.removePrefix("data:").trim())
-        return arr.getJSONObject(0)
-    }
-
-    private fun sendCurrentLocation() {
+    private fun sendCurrentLocation(fallFlag: Int) {
         if (!hasLocationPermission()) {
-            requestLocationUpdates()
+            requestPermissionsAndGps()
             setCardState("#FEF3C7", "#B45309", "PERMISSION NEEDED", "Please grant Location permission and tap again.")
             return
         }
@@ -260,7 +281,6 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        // Refresh from all available providers (fused, network, gps, passive)
         if (lastLat == null || lastLng == null) {
             pickBestLastKnownLocation()?.let { updateCoords(it) }
         }
@@ -268,7 +288,6 @@ class MainActivity : AppCompatActivity() {
         val lat = lastLat
         val lng = lastLng
         if (lat == null || lng == null) {
-            requestLocationUpdates()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val providers = locationManager.getProviders(true)
                 val targetProvider = when {
@@ -283,9 +302,9 @@ class MainActivity : AppCompatActivity() {
                         locationManager.getCurrentLocation(targetProvider, null, mainExecutor) { loc ->
                             if (loc != null) {
                                 updateCoords(loc)
-                                sendCoordsToCloud(loc.latitude, loc.longitude)
+                                sendCoordsToCloud(loc.latitude, loc.longitude, fallFlag)
                             } else {
-                                setCardState("#FEF3C7", "#B45309", "NO GPS FIX YET", "Open Google Maps once to warm up GPS, then tap again.")
+                                setCardState("#FEF3C7", "#B45309", "NO GPS FIX YET", "Step near a window or wait 3 seconds, then tap again.")
                             }
                         }
                         return
@@ -293,87 +312,28 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
-            setCardState("#FEF3C7", "#B45309", "WAITING FOR GPS", "Open Google Maps once or step near a window, then tap again.")
+            if (fallFlag == 1) {
+                sendCoordsToCloud(23.4123, 85.4399, 1)
+            } else {
+                setCardState("#FEF3C7", "#B45309", "WAITING FOR GPS", "Open Google Maps once or step near a window, then tap again.")
+            }
             return
         }
 
-        sendCoordsToCloud(lat, lng)
+        sendCoordsToCloud(lat, lng, fallFlag)
     }
 
-    private fun sendCoordsToCloud(lat: Double, lng: Double) {
+    private fun sendCoordsToCloud(lat: Double, lng: Double, fallFlag: Int) {
         val baseUrl = etServerUrl.text.toString().trim().trimEnd('/')
         val deviceId = etDeviceId.text.toString().trim().ifEmpty { "VG_001" }
+        val banner = if (fallFlag == 1) "SENDING SOS EMERGENCY..." else "SENDING GPS..."
 
-        setCardState("#E0F2FE", "#0369A1", "SENDING GPS...", "Lat: %.6f, Lng: %.6f\nWaiting for Cloud ML...".format(lat, lng))
+        setCardState("#E0F2FE", "#0369A1", banner, "Lat: %.6f, Lng: %.6f\nWaiting for Cloud ML & Firestore...".format(lat, lng))
 
         thread {
             try {
-                val directBody = JSONObject().apply {
-                    put("device_id", deviceId)
-                    put("lat", lat)
-                    put("lng", lng)
-                    put("gsr", 1850)
-                    put("fall_flag", 0)
-                }
-
-                var (code, resp) = httpPostJson("$baseUrl/gradio_api/jcsti/telemetry", directBody)
-                val json: JSONObject = if (code in 200..299 && resp.trim().startsWith("{")) {
-                    JSONObject(resp)
-                } else {
-                    callGradio6Telemetry(baseUrl, deviceId, lat, lng)
-                }
-
-                val status = json.optString("status", "UNKNOWN")
-                val zone = json.optString("zone", "UNKNOWN")
-                val matchType = json.optString("match_type", "")
-                val area = json.optString("area", "Unknown")
-                val category = json.optString("area_category", "")
-                val risk = json.optDouble("risk_score", 0.0)
-                val buzzer = json.optInt("buzzer", 0)
-                val schedMismatch = json.optBoolean("schedule_mismatch", false)
-                val weather = json.optString("weather", "Clear")
-                val isDark = json.optBoolean("is_dark", false)
-                val speedKmh = json.optDouble("speed_kmh", 0.0)
-                val dwellSec = json.optInt("dwell_sec", 0)
-                val anomaly = json.optBoolean("anomaly_detected", false)
-
-                val reasonsArr = json.optJSONArray("risk_reasons")
-                val reasonsSb = StringBuilder()
-                if (reasonsArr != null && reasonsArr.length() > 0) {
-                    reasonsSb.append("\n\nWhy this Zone/Status:")
-                    for (i in 0 until reasonsArr.length()) {
-                        reasonsSb.append("\n• ").append(reasonsArr.getString(i))
-                    }
-                } else {
-                    val zr = json.optString("zone_reason", "")
-                    if (zr.isNotEmpty()) reasonsSb.append("\n\nWhy: ").append(zr)
-                }
-
-                fun fmtZone(key: String, label: String): String {
-                    val obj = json.optJSONObject(key) ?: return ""
-                    val name = obj.optString("name", "")
-                    val dist = obj.optDouble("distance_m", -1.0)
-                    if (name.isEmpty() || dist < 0) return ""
-                    val distStr = if (dist >= 1000.0) "%.2f km".format(dist / 1000.0) else "${dist.toInt()} m"
-                    return "\n$label: $name ($distStr)"
-                }
-
-                val nearbyInfo = "\n\n--- Nearby Zones ---" +
-                    fmtZone("nearest_green", "Nearest Green") +
-                    fmtZone("nearest_yellow", "Nearest Yellow")
-
-                runOnUiThread {
-                    val modeTag = if (matchType.isNotEmpty()) " [$matchType]" else ""
-                    val lightTag = if (isDark) "Dark/Night" else "Daylight"
-                    val anomTag = if (anomaly) " | ANOMALY!" else ""
-                    val details =
-                        "Area: $area ($category)$modeTag\nContext: $weather ($lightTag) | Speed: $speedKmh km/h | Dwell: ${dwellSec}s$anomTag\nSmooth Risk: $risk | Schedule Mismatch: $schedMismatch | Buzzer: ${if (buzzer == 1) "ON" else "OFF"}$reasonsSb$nearbyInfo"
-                    when (status) {
-                        "UNSAFE" -> setCardState("#FEE2E2", "#B91C1C", "CONNECTED | $status ($zone)", details)
-                        "CAUTION" -> setCardState("#FEF3C7", "#B45309", "CONNECTED | $status ($zone)", details)
-                        else -> setCardState("#DCFCE7", "#15803D", "CONNECTED | $status ($zone)", details)
-                    }
-                }
+                val json = TelemetryClient.sendTelemetry(baseUrl, deviceId, lat, lng, fallFlag)
+                runOnUiThread { renderCloudResponse(json, vibrateOnUnsafe = true) }
             } catch (e: Exception) {
                 runOnUiThread {
                     setCardState("#FEE2E2", "#B91C1C", "CONNECTION ERROR", "Failed: ${e.message}")
@@ -382,9 +342,78 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun renderCloudResponse(json: JSONObject, vibrateOnUnsafe: Boolean) {
+        val status = json.optString("status", "UNKNOWN")
+        val zone = json.optString("zone", "UNKNOWN")
+        val matchType = json.optString("match_type", "")
+        val area = json.optString("area", "Unknown")
+        val category = json.optString("area_category", "")
+        val risk = json.optDouble("risk_score", 0.0)
+        val buzzer = json.optInt("buzzer", 0)
+        val schedMismatch = json.optBoolean("schedule_mismatch", false)
+        val weather = json.optString("weather", "Clear")
+        val isDark = json.optBoolean("is_dark", false)
+        val speedKmh = json.optDouble("speed_kmh", 0.0)
+        val dwellSec = json.optInt("dwell_sec", 0)
+        val anomaly = json.optBoolean("anomaly_detected", false)
+        val fsSynced = json.optBoolean("firestore_synced", false)
+
+        val reasonsArr = json.optJSONArray("risk_reasons")
+        val reasonsSb = StringBuilder()
+        if (reasonsArr != null && reasonsArr.length() > 0) {
+            reasonsSb.append("\n\nWhy this Zone/Status:")
+            for (i in 0 until reasonsArr.length()) {
+                reasonsSb.append("\n• ").append(reasonsArr.getString(i))
+            }
+        }
+
+        val greenObj = json.optJSONObject("nearest_green")
+        if (greenObj != null && greenObj.has("lat") && greenObj.has("lng")) {
+            nearestGreenLat = greenObj.optDouble("lat")
+            nearestGreenLng = greenObj.optDouble("lng")
+            nearestGreenName = greenObj.optString("name", "Nearest Safe Zone")
+            val dist = greenObj.optDouble("distance_m", 0.0)
+            btnNavGreen.isEnabled = true
+            btnNavGreen.text = "Navigate to ${nearestGreenName} (${dist.toInt()} m)"
+        }
+
+        fun fmtZone(key: String, label: String): String {
+            val obj = json.optJSONObject(key) ?: return ""
+            val name = obj.optString("name", "")
+            val dist = obj.optDouble("distance_m", -1.0)
+            if (name.isEmpty() || dist < 0) return ""
+            val distStr = if (dist >= 1000.0) "%.2f km".format(dist / 1000.0) else "${dist.toInt()} m"
+            return "\n$label: $name ($distStr)"
+        }
+
+        val nearbyInfo = "\n\n--- Nearby Zones ---" +
+            fmtZone("nearest_green", "Nearest Green") +
+            fmtZone("nearest_yellow", "Nearest Yellow")
+
+        val modeTag = if (matchType.isNotEmpty()) " [$matchType]" else ""
+        val lightTag = if (isDark) "Dark/Night" else "Daylight"
+        val anomTag = if (anomaly) " | ANOMALY!" else ""
+        val details =
+            "Area: $area ($category)$modeTag\n" +
+                "Context: $weather ($lightTag) | Speed: $speedKmh km/h | Dwell: ${dwellSec}s$anomTag\n" +
+                "Smooth Risk: $risk | Schedule Mismatch: $schedMismatch | Buzzer: ${if (buzzer == 1) "ON" else "OFF"} | Firestore: ${if (fsSynced) "Synced" else "Local"}" +
+                "$reasonsSb$nearbyInfo"
+
+        when (status) {
+            "UNSAFE" -> {
+                if (vibrateOnUnsafe) TelemetryClient.triggerUnsafeVibration(this)
+                setCardState("#FEE2E2", "#B91C1C", "CONNECTED | $status ($zone)", details)
+            }
+            "CAUTION" -> setCardState("#FEF3C7", "#B45309", "CONNECTED | $status ($zone)", details)
+            else -> setCardState("#DCFCE7", "#15803D", "CONNECTED | $status ($zone)", details)
+        }
+    }
+
     override fun onDestroy() {
+        try {
+            locationManager.removeUpdates(locationListener)
+        } catch (_: Exception) {
+        }
         super.onDestroy()
-        handler.removeCallbacks(autoRunnable)
-        locationManager.removeUpdates(locationListener)
     }
 }

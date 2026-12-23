@@ -27,7 +27,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="JCSTI GPS Tester"
+                android:text="JCSTI Safety &amp; GPS App"
                 android:textColor="#0F172A"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -87,19 +87,29 @@
             android:layout_marginTop="8dp"
             android:text="2. Get GPS &amp; Send to Cloud ML" />
 
+        <Button
+            android:id="@+id/btnSosPanic"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="#DC2626"
+            android:text="SOS EMERGENCY (TRIGGER ALERT NOW)"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold" />
+
         <Switch
             android:id="@+id/swAutoSend"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Auto-send GPS every 5 seconds"
+            android:text="Background GPS tracking (every 5s even when locked)"
             android:textColor="#0F172A" />
 
         <LinearLayout
             android:id="@+id/cardResult"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
             android:background="#DCFCE7"
             android:orientation="vertical"
             android:padding="16dp">
@@ -121,6 +131,16 @@
                 android:text="Tap '1. Test Cloud Connection' or '2. Get GPS &amp; Send to Cloud ML'."
                 android:textColor="#1E293B"
                 android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnNavGreen"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="#16A34A"
+                android:enabled="false"
+                android:text="Navigate to Nearest Green Safe Zone"
+                android:textColor="#FFFFFF" />
         </LinearLayout>
 
     </LinearLayout>
