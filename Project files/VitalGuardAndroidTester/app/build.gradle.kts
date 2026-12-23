@@ -11,7 +11,7 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.vitalguard.tester"
+        applicationId = "com.jcsti.bitmesra"
         minSdk = 24
         targetSdk = 34
         versionCode = appVersionCode
