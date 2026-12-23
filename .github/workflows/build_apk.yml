@@ -31,7 +31,9 @@ jobs:
           gradle-version: "8.5"
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          VER=$((10 + ${{ github.run_number }}))
+          gradle assembleDebug -PAPP_VERSION_CODE=$VER -PAPP_VERSION_NAME=1.0.$VER --no-daemon --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
